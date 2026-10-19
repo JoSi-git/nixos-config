@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
+# hyprctl keyword does not work with the lua config, so this goes through eval.
 
-if hyprctl getoption decoration:blur:enabled | grep "int: 1" > /dev/null; then
-    hyprctl keyword decoration:blur:enabled false > /dev/null
-else
-    hyprctl keyword decoration:blur:enabled true > /dev/null
-fi
+set -euo pipefail
+
+[[ $(hyprctl getoption decoration:blur:enabled -j | jq -r '.bool') == true ]] \
+  && want=false || want=true
+
+hyprctl eval "hl.config({ decoration = { blur = { enabled = $want } } })" > /dev/null

@@ -7,7 +7,6 @@
     glib
     grim
     grimblast
-    hyprkeys
     hyprpicker
     imagemagick
     libnotify
@@ -20,21 +19,24 @@
     wl-clip-persist
   ];
 
-  systemd.user.targets.hyprland-session.Unit.Wants = [
-    "xdg-desktop-autostart.target"
-  ];
-
   wayland.windowManager.hyprland = {
     enable = true;
     package = null;
     portalPackage = null;
+
+    configType = "lua";
 
     xwayland = {
       enable = true;
       #hidpi = true;
     };
 
-    # enableNvidiaPatches = false;
-    systemd.enable = false;
+    # variables = ["--all"] keeps exporting the whole environment rather
+    # than the default five.
+    systemd = {
+      enable = true;
+      variables = [ "--all" ];
+      enableXdgAutostart = true;
+    };
   };
 }

@@ -5,9 +5,7 @@
     ./exec-once.nix
     ./monitors.nix
     ./settings.nix
-    ./animations.nix
-    ./keybinds.nix
-    ./windowrules.nix
+    ./lua.nix
     ./hyprlock.nix
     ./hypridle.nix
     ./variables.nix

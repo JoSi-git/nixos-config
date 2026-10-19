@@ -1,7 +1,7 @@
 { inputs, pkgs, ... }:
 {
   home.packages = [
-    inputs.hyprland-preview-share-picker.packages.${pkgs.system}.default
+    inputs.hyprland-preview-share-picker.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 
   xdg.configFile."hypr/xdph.conf".text = ''

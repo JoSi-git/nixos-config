@@ -25,6 +25,4 @@
       };
     };
   };
-  
-  services.blueman.enable = true;
 }

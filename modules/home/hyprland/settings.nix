@@ -1,13 +1,16 @@
 { lib, ... }:
 {
   wayland.windowManager.hyprland.settings = {
-      env = [
-        "HYPRCURSOR_THEME,Nordzy-hyprcursors"
-        "HYPRCURSOR_SIZE,22"
-        "XCURSOR_THEME,Nordzy-cursors"
-        "XCURSOR_SIZE,22"
-      ];
-      
+    env = [
+      { _args = [ "HYPRCURSOR_THEME" "Nordzy-hyprcursors" ]; }
+      { _args = [ "HYPRCURSOR_SIZE" "22" ]; }
+      { _args = [ "XCURSOR_THEME" "Nordzy-cursors" ]; }
+      { _args = [ "XCURSOR_SIZE" "22" ]; }
+    ];
+
+    # Colour keys keep the dotted spelling stylix uses, so the mkForce
+    # overrides below land on the same option instead of adding a second key.
+    config = {
       input = {
         kb_layout = "ch";
         kb_options = "grp:alt_caps_toggle";
@@ -23,7 +26,6 @@
       };
 
       general = {
-        "$mainMod" = "SUPER";
         layout = "dwindle";
         gaps_in = 4;
         gaps_out = 8;
@@ -32,6 +34,10 @@
         "col.inactive_border" = lib.mkForce "0x00000000";
         # border_part_of_window = false;
         # no_border_on_floating = false;
+      };
+
+      binds = {
+        movefocus_cycles_fullscreen = true;
       };
 
       misc = {
@@ -50,7 +56,7 @@
         special_scale_factor = 1.0;
         split_width_multiplier = 1.0;
         use_active_for_splits = true;
-        preserve_split = "yes";
+        preserve_split = true;
       };
 
       master = {
@@ -89,5 +95,6 @@
       xwayland = {
         force_zero_scaling = true;
       };
-   };
+    };
+  };
 }

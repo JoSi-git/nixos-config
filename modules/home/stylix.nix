@@ -6,6 +6,9 @@
       overlays.enable = false;
       polarity = "dark";
       targets.spicetify.enable = false;
+      # rofi is configured by hand (modules/home/rofi/config.rasi),
+      # stylix would only set the renamed programs.rofi.font option
+      targets.rofi.enable = false;
       
       targets.firefox.enable = true;
       targets.firefox.colorTheme.enable = true;

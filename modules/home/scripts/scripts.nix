@@ -47,7 +47,7 @@ let
   battery_check = pkgs.writeShellScriptBin "battery_check" (
     builtins.readFile ./battery_check.sh
   );
-  
+
 in
 {
   home.packages = with pkgs; [

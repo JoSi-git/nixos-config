@@ -12,7 +12,7 @@
     ffmpeg                # audio/video processing tool
     file                  # determine file type
     fzf                   # fuzy finder
-    gemini-cli            # google gemini for terminal
+    antigravity-cli       # google antigravity cli (replaces gemini-cli)
     git                   # version control system
     gtrash                # CLI trash utility (safer rm)
     imv                   # Command line media image viewer

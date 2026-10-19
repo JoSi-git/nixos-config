@@ -17,7 +17,7 @@
     ./scripts/scripts.nix          # personal scripts
     ./spicetify.nix                # custom spotify client
     ./stylix.nix                   # nixos alternative to classic gtk theming
-    ./swayosd.nix                  # notification center + widgets
+    ./swayosd                      # notification center + widgets
     ./waypaper.nix                 # GUI wallpaper picker
     ./winboat.nix                  # run windows apps on linux
     ./wlogout                      # logout menu

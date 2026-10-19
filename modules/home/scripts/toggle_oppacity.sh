@@ -1,9 +1,14 @@
 #!/usr/bin/env bash
+# hyprctl keyword does not work with the lua config, so this goes through eval.
 
-if hyprctl getoption decoration:active_opacity | grep "float: 1" > /dev/null; then
-    hyprctl keyword decoration:active_opacity 0.90 > /dev/null
-    hyprctl keyword decoration:inactive_opacity 0.90 > /dev/null
+set -euo pipefail
+
+current=$(hyprctl getoption decoration:active_opacity -j | jq -r '.float')
+
+if [[ $current == 1* ]]; then
+  want=0.90
 else
-    hyprctl keyword decoration:active_opacity 1 > /dev/null
-    hyprctl keyword decoration:inactive_opacity 1 > /dev/null
+  want=1.0
 fi
+
+hyprctl eval "hl.config({ decoration = { active_opacity = $want, inactive_opacity = $want } })" > /dev/null
