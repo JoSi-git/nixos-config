@@ -15,75 +15,49 @@ cam_app=""
 loc_app=""
 scr_app=""
 
-# mic & camera
+# mic & screen sharing: one pw-dump, one jq pass
 if command -v "$PW_DUMP_CMD" >/dev/null 2>&1 && command -v "$JQ_BIN" >/dev/null 2>&1; then
-  dump="$($PW_DUMP_CMD 2>/dev/null || true)"
-
-  mic="$(
-    printf '%s' "$dump" \
-    | $JQ_BIN -r '
-      [ .[]
+  pw_tsv="$($PW_DUMP_CMD 2>/dev/null | $JQ_BIN -r '
+    def running: select((.info.state=="running") or (.state=="running"));
+    ( [ .[]
         | select(.type=="PipeWire:Interface:Node")
-        | select((.info.props."media.class"=="Audio/Source" or .info.props."media.class"=="Audio/Source/Virtual"))
-        | select((.info.state=="running") or (.state=="running"))
-      ] | (if length>0 then 1 else 0 end)
-    ' 2>/dev/null || echo 0
-  )"
+        | select((.info.props."media.class"=="Audio/Source") or (.info.props."media.class"=="Audio/Source/Virtual"))
+        | running ] | length > 0 ) as $mic
+    | ( [ .[]
+        | select(.type=="PipeWire:Interface:Node")
+        | select(.info.props."media.class"=="Stream/Input/Audio")
+        | running
+        | .info.props["node.name"] ] | unique | join(", ") ) as $mic_app
+    | ( [ .[]
+        | select(.info?.props?)
+        | select((.info.props["media.name"]? // "") | test("^(xdph-streaming|gsr-default|game capture)")) ] | length > 0 ) as $scr
+    | ( [ .[]
+        | select(.type=="PipeWire:Interface:Node")
+        | select((.info.props."media.class"=="Stream/Input/Video") or (.info.props."media.name"=="gsr-default_output") or (.info.props."media.name"=="game capture"))
+        | running
+        | .info.props["media.name"] ] | unique | join(", ") ) as $scr_app
+    | [ (if $mic then 1 else 0 end), $mic_app, (if $scr then 1 else 0 end), $scr_app ] | @tsv
+  ' 2>/dev/null)" || pw_tsv=""
+  IFS=$'\t' read -r mic mic_app scr scr_app <<<"$pw_tsv" || true
+  mic="${mic:-0}"; scr="${scr:-0}"
+fi
 
-  if [[ "$mic" -eq 1 ]]; then
-    mic_app="$(
-      printf '%s' "$dump" \
-      | $JQ_BIN -r '
-        [ .[]
-          | select(.type=="PipeWire:Interface:Node")
-          | select((.info.props."media.class"=="Stream/Input/Audio"))
-          | select((.info.state=="running") or (.state=="running"))
-          | .info.props["node.name"]
-        ] | unique | join(", ")
-      ' 2>/dev/null || echo ""
-    )"
-  fi
-
-  if command -v fuser >/dev/null 2>&1; then
-      cam=0
-      for dev in /dev/video*; do
-          if [ -e "$dev" ] && fuser "$dev" >/dev/null 2>&1; then
-              cam=1
-              break
-          fi
-      done
-  else
-      cam=0
-  fi
-
-  if command -v fuser >/dev/null 2>&1; then
-      for dev in /dev/video*; do
-          if [ -e "$dev" ] && fuser "$dev" >/dev/null 2>&1; then
-              pids=$(fuser "$dev" 2>/dev/null)
-              for pid in $pids; do
-                  pname=$(ps -p "$pid" -o comm=)
-                  if [[ -n "$pname" ]]; then
-                      cam_app+="$pname, "
-                  fi
-              done
-          fi
-      done
-      cam_app="${cam_app%, }"
-  fi
-
+# camera
+if command -v fuser >/dev/null 2>&1; then
+  for dev in /dev/video*; do
+    [ -e "$dev" ] || continue
+    pids=$(fuser "$dev" 2>/dev/null) || continue
+    [ -n "$pids" ] || continue
+    cam=1
+    for pid in $pids; do
+      pname=$(ps -p "$pid" -o comm=) || true
+      [[ -n "$pname" ]] && cam_app+="$pname, "
+    done
+  done
+  cam_app="${cam_app%, }"
 fi
 
 # location
-if command -v gdbus >/dev/null 2>&1; then
-  loc="$(
-    if ps aux | grep [g]eoclue >/dev/null 2>&1; then
-      echo 1
-    else
-      echo 0
-    fi
-  )"
-fi
-
 if command -v gdbus >/dev/null 2>&1; then
     if pids=$(pgrep -x geoclue); then
         loc=1
@@ -95,41 +69,6 @@ if command -v gdbus >/dev/null 2>&1; then
     else
         loc=0
     fi
-fi
-
-# screen sharing
-if command -v "$PW_DUMP_CMD" >/dev/null 2>&1 && command -v "$JQ_BIN" >/dev/null 2>&1; then
-  if [[ -z "${dump:-}" ]]; then
-    dump="$($PW_DUMP_CMD 2>/dev/null || true)"
-  fi
-
-  scr="$(
-      printf '%s' "$dump" \
-      | $JQ_BIN -e '
-          [ .[]
-            | select(.info?.props?)
-            | select(
-                (.info.props["media.name"]? // "")
-                | test("^(xdph-streaming|gsr-default|game capture)")
-            )
-          ]
-          | (if length > 0 then true else false end)
-        ' >/dev/null && echo 1 || echo 0
-    )"
-fi
-
-if [[ "$scr" -eq 1 ]]; then
-    scr_app="$(
-    printf '%s' "$dump" \
-    |   $JQ_BIN -r '
-        [ .[]
-          | select(.type=="PipeWire:Interface:Node")
-          | select((.info.props."media.class"=="Stream/Input/Video") or (.info.props."media.name"=="gsr-default_output") or (.info.props."media.name"=="game capture"))
-          | select((.info.state=="running") or (.state=="running"))
-          | .info.props["media.name"]
-        ] | unique | join(", ")
-      ' 2>/dev/null || echo ""
-    )"
 fi
 
 # output

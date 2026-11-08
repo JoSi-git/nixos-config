@@ -19,12 +19,11 @@ Canvas {
     width:   parent ? parent.width  : 200
     height:  parent ? parent.height : 63
 
-    Timer {
-        interval: 200
-        running:  true
-        repeat:   true
-        onTriggered: root.requestPaint()
-    }
+    // repaint only when something the painting depends on actually changes
+    readonly property var repaintKey: [fraction, seed, barTop, barBot, maxDown,
+                                       zoneLeft, zoneRight, mossDeepStr, mossLightStr,
+                                       width, height]
+    onRepaintKeyChanged: root.requestPaint()
 
     onPaint: {
         const ctx = getContext("2d")

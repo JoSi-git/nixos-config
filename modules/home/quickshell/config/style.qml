@@ -23,4 +23,17 @@ QtObject {
     
     readonly property color colRivet:       "#5a6e84"
     readonly property color colRivetShadow: "#1a2535"
+
+    // parchment: the system scroll is the one surface that is not basalt
+    readonly property color colPaper:       "#e3d2a8"
+    readonly property color colPaperWarm:   "#d8c491"
+    readonly property color colPaperEdge:   "#b49a63"
+    readonly property color colStain:       "#9c7c43"
+    readonly property color colInk:         "#33281a"
+    readonly property color colInkSoft:     "#6d5938"
+    readonly property color colInkFaint:    "#9b8559"
+    readonly property color colSeal:        "#8f2f22"
+    readonly property color colWood:        "#6b4a2a"
+    readonly property color colWoodLight:   "#8d6436"
+    readonly property color colWoodDark:    "#3f2a17"
 }

@@ -1,9 +1,11 @@
 //@ pragma UseQApplication
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Services.Notifications
 import "Bar/services"
 import "Bar/eastereggs"
+import "Bar/windows"
 
 ShellRoot {
     id: rootqs
@@ -37,4 +39,15 @@ ShellRoot {
 
     NotifPopup { id: notifPopup }
     ActivateLinux {}
+
+    // always loaded so it can animate shut; its processes only run while open
+    SystemScroll {}
+
+    IpcHandler {
+        target: "sysinfo"
+
+        function toggle(): void { SysInfoState.open = !SysInfoState.open }
+        function open(): void   { SysInfoState.open = true }
+        function close(): void  { SysInfoState.open = false }
+    }
 }

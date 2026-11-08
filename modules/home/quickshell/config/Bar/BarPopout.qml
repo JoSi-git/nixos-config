@@ -47,10 +47,26 @@ Rectangle {
             width: parent.width
             height: parent.height - header.height - 31
 
-            CategoryDashboard   { anchors.fill: parent; visible: popout.activeCategory === "Dashboard" }
-            CategorySound       { anchors.fill: parent; visible: popout.activeCategory === "Sound" }
-            CategoryNetwork     { anchors.fill: parent; visible: popout.activeCategory === "Network" }
-            CategoryPerformance { anchors.fill: parent; visible: popout.activeCategory === "Performance" }
+            Loader {
+                anchors.fill: parent
+                active: popout.visible && popout.activeCategory === "Dashboard"
+                source: "popouts/CategoryDashboard.qml"
+            }
+            Loader {
+                anchors.fill: parent
+                active: popout.visible && popout.activeCategory === "Sound"
+                source: "popouts/CategorySound.qml"
+            }
+            Loader {
+                anchors.fill: parent
+                active: popout.visible && popout.activeCategory === "Network"
+                source: "popouts/CategoryNetwork.qml"
+            }
+            Loader {
+                anchors.fill: parent
+                active: popout.visible && popout.activeCategory === "Performance"
+                source: "popouts/CategoryPerformance.qml"
+            }
         }
     }
 }

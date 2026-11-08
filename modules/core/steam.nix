@@ -7,6 +7,18 @@
         cmakeFlags = [ "-DUPDATE_DEPS=OFF" ] ++ (old.cmakeFlags or []);
       });
     })
+
+    # nixpkgs hinkt bei proton-ge-bin hinterher (steht noch auf GE-Proton11-7).
+    # Entfernen, sobald nixpkgs >= dieser Version ist.
+    (final: prev: {
+      proton-ge-bin = prev.proton-ge-bin.overrideAttrs (old: rec {
+        version = "GE-Proton11-10";
+        src = prev.fetchzip {
+          url = "https://github.com/GloriousEggroll/proton-ge-custom/releases/download/${version}/${version}-x86_64.tar.gz";
+          hash = "sha256-pR0MFuBcjr1RZOCJ9aDyWvadGDcXfpZt7loFSNFjWuU=";
+        };
+      });
+    })
   ];
 
   programs = {

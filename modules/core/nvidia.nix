@@ -11,11 +11,17 @@ in {
   ];
   boot.blacklistedKernelModules = ["nouveau"];
   environment.variables = {
-    LIBVA_DRIVER_NAME = "nvidia";
+    # Must match the compositor's render node: Hyprland runs on the iGPU, so
+    # Chromium gets renderD129 (AMD). "nvidia" decodes on the dGPU instead and
+    # the cross-GPU import fails -- Discord streams stay black.
+    LIBVA_DRIVER_NAME = "radeonsi";
     GBM_BACKEND = "nvidia-drm";
     __GLX_VENDOR_LIBRARY_NAME = "nvidia";
     WLR_DRM_NO_ATOMIC = "1";
+    # Only affects nvidia-vaapi-driver, unused while LIBVA points at radeonsi.
     NVD_BACKEND = "direct";
+    __GL_SHADER_DISK_CACHE = "1";
+    __GL_SHADER_DISK_CACHE_SIZE = "12884901888";
   };
   
   # Nvidia configuration

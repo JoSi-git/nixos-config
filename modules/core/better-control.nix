@@ -2,7 +2,6 @@
 
 {
   environment.systemPackages = with pkgs; [
-    better-control
+    # better-control
   ];
 }
-

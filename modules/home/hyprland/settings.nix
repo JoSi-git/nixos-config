@@ -30,6 +30,7 @@
         gaps_in = 4;
         gaps_out = 8;
         border_size = 2;
+        allow_tearing = true;
         "col.active_border" = lib.mkForce "rgb(E2E4E3)";
         "col.inactive_border" = lib.mkForce "0x00000000";
         # border_part_of_window = false;
@@ -42,6 +43,7 @@
 
       misc = {
         disable_autoreload = false;
+        vrr = 2;
         disable_hyprland_logo = true;
         always_follow_on_dnd = true;
         layers_hog_keyboard_focus = true;
@@ -49,6 +51,10 @@
         enable_swallow = true;
         focus_on_activate = true;
         middle_click_paste = false;
+      };
+
+      render = {
+        direct_scanout = 1;
       };
 
       dwindle = {

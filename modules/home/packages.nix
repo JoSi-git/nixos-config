@@ -66,7 +66,7 @@
     lazydocker
     
     ## GUI Applications
-    audacity              # audio software
+    # audacity              # audio software
     blender               # 3D creation suite
     drawio                # digramm softwarer
     ferdium               # All your services in one place

@@ -9,7 +9,6 @@
         configurationLimit = 10;
       };
     };
-    initrd.systemd.enable = true;
     kernelPackages = pkgs.linuxPackages_zen;
     
     # Silent boot
@@ -22,7 +21,6 @@
       "boot.shell_on_fail"
     ];
     consoleLogLevel = 0;
-    initrd.verbose = false;
 
      plymouth = {
        enable = true;

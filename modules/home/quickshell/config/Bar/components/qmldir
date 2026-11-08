@@ -2,4 +2,5 @@ module Bar.components
 HexPanel 1.0 HexPanel.qml
 HexShape 1.0 HexShape.qml
 MossRenderer 1.0 MossRenderer.qml
+RollingText 1.0 RollingText.qml
 SnailCrawler 1.0 SnailCrawler.qml

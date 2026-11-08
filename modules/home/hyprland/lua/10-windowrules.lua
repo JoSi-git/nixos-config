@@ -145,3 +145,9 @@ hl.window_rule({ match = { class = "^(dialog)$" }, center = true })
 
 -- remove context menu transparency
 hl.window_rule({ match = { class = ".*", title = ".*" }, opaque = true })
+
+-------------------------------------------------------------------- tearing --
+
+-- Minecraft presents as fast as it renders instead of waiting for vblank.
+-- App ID comes from the SDL3 client ("App ID: com.mojang.minecraft").
+hl.window_rule({ match = { class = "^(com\\.mojang\\.minecraft)$" }, immediate = true })

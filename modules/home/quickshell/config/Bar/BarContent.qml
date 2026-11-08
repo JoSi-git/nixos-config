@@ -1,6 +1,7 @@
 import QtQuick
 import "modules"
 import "components"
+import "services"
 import ".."
 
 Rectangle {
@@ -16,6 +17,8 @@ Rectangle {
         anchors.leftMargin: 10
 
         HexPanel {
+            onClicked: SysInfoState.open = !SysInfoState.open
+
             Text {
                 text: "\uf313"
                 font.family: "Symbols Nerd Font Mono"

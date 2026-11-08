@@ -44,6 +44,9 @@ outputs = { nixpkgs, ... }@inputs:
         nixpkgs.config = {
           allowUnfree = true;
           nvidia.acceptLicense = true;
+          problems.handlers = {
+            "gtk+".broken = "warn"; # onlyoffice-desktopeditors braucht noch gtk2
+          };
           permittedInsecurePackages = [
             "electron-40.10.5" # required by winboat
           ];
