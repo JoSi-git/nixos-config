@@ -35,7 +35,7 @@ for _, title in ipairs(float_by_title) do
 end
 
 hl.window_rule({ match = { class = "^(mpv)$" }, float = true, idle_inhibit = "focus" })
-hl.window_rule({ match = { class = "^(firefox)$" }, idle_inhibit = "fullscreen" })
+hl.window_rule({ match = { class = ".*" }, idle_inhibit = "fullscreen" })
 
 --------------------------------------------------------------------- pinned --
 
@@ -45,7 +45,7 @@ hl.window_rule({ match = { class = "^(waypaper)$" }, pin = true })
 ------------------------------------------------------- workspace assignment --
 
 hl.window_rule({ match = { class = "^(Spotify)$" }, workspace = 5 })
-hl.window_rule({ match = { class = "^(discord)$" }, workspace = 3 })
+hl.window_rule({ match = { class = "^([Vv]esktop)$" }, workspace = 3 })
 
 -------------------------------------------------------------------- firefox --
 
@@ -142,6 +142,9 @@ hl.window_rule({
 
 hl.window_rule({ match = { float = true }, center = true })
 hl.window_rule({ match = { class = "^(dialog)$" }, center = true })
+
+-- Resolve's menus/popups are plain floating xwayland windows; let Qt place them
+hl.window_rule({ match = { class = "^(resolve)$", float = true }, center = false })
 
 -- remove context menu transparency
 hl.window_rule({ match = { class = ".*", title = ".*" }, opaque = true })

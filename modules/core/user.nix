@@ -1,7 +1,5 @@
 { pkgs, inputs, username, host, ... }:
 {
-  imports = [ inputs.home-manager.nixosModules.home-manager ];
-
   home-manager = {
     extraSpecialArgs = { inherit inputs username host; };
     users.${username} = {
@@ -19,12 +17,8 @@
     extraGroups = [
       "networkmanager"
       "wheel"
-      "docker"
       "dialout"
-      "disk"
       "audio"
-      "lp" 
-      "scanner"
     ];
     shell = pkgs.zsh;
   };

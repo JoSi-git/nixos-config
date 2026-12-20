@@ -11,7 +11,6 @@
     imagemagick
     libnotify
     satty
-    awww
     slurp
     tesseract
     wayland

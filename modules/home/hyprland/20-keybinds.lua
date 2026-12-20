@@ -97,3 +97,5 @@ hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { desc = "Play
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { desc = "Next track" })
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { desc = "Previous track" })
 hl.bind("XF86AudioStop", hl.dsp.exec_cmd("playerctl stop"), { desc = "Stop playback" })
+
+hl.bind("XF86Launch1", hl.dsp.exec_cmd("kitty --hold fastfetch"), { desc = "Fastfetch (ROG key)" })

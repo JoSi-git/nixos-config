@@ -1,5 +1,6 @@
-{ pkgs, host, ... }:
+{ pkgs, osConfig, ... }:
 let
+  monitor = if osConfig.my.role == "laptop" then "eDP-1" else "";
   text = "rgb(226, 228, 227)";
 in
 {
@@ -29,7 +30,7 @@ in
   
   # Hour-Time
   label {
-    monitor = eDP-1
+    monitor = ${monitor}
     text = cmd[update:1000] echo -e "$(date +"%H")"
     color = rgba(255, 185, 0, .6)
     font_size = 190
@@ -41,7 +42,7 @@ in
 
   # Minute-Time
   label {
-    monitor = eDP-1
+    monitor = ${monitor}
     text = cmd[update:1000] echo -e "$(date +"%M")"
     color = rgba(255, 255, 255, .6)
     font_size = 190
@@ -53,8 +54,8 @@ in
 
   # Day-Date-Month
   label {
-    monitor = eDP-1
-    text = cmd[update:1000] echo "<span color='#ffffff99'>$(date '+%A, ')</span><span color='#ffb90099'>$(date '+%d %B')</span>"
+    monitor = ${monitor}
+    text = cmd[update:1000] echo "<span color='##ffffff99'>$(date '+%A, ')</span><span color='##ffb90099'>$(date '+%d %B')</span>"
     font_size = 25
     font_family = Inter
     position = 0, -80
@@ -64,7 +65,7 @@ in
 
   # USER
   label {
-    monitor = eDP-1
+    monitor = ${monitor}
     text =   $USER
     color = rgba(216, 222, 233, 0.80)
     outline_thickness = 2
@@ -80,7 +81,7 @@ in
   
   # INPUT FIELD
   input-field {
-    monitor = eDP-1
+    monitor = ${monitor}
     size = 250, 45
     outline_thickness = 1
     dots_size = 0.22
@@ -92,7 +93,7 @@ in
     font_color = rgb(200, 200, 200)
     fade_on_empty = false
     font_family = JetBrainsMono Nerd Font
-    placeholder_text = <i><span foreground="#ffffff99"> 󰌾 Enter Pass</span></i>
+    placeholder_text = <i><span foreground="##ffffff99"> 󰌾 Enter Pass</span></i>
     hide_input = false
     position = 0, -360
     halign = center
@@ -101,7 +102,7 @@ in
 
   # CURRENT SONG
   label {
-    monitor = eDP-1
+    monitor = ${monitor}
     text = cmd[update:1000] echo "$(~/nixos-config/modules/home/scripts/songdetail.sh)" 
     color = rgba(255, 255, 255, 0.7)
     font_size = 18

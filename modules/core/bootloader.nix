@@ -1,16 +1,25 @@
-{ pkgs, lib, ... }:
+{ pkgs, lib, config, ... }:
 {
+  environment.systemPackages = [ pkgs.sbctl ];
+
   boot = {
     loader = {
       efi.canTouchEfiVariables = true;
       systemd-boot = {
-        enable = true;
+        enable = lib.mkDefault (!config.boot.lanzaboote.enable);
         consoleMode = "auto";
         configurationLimit = 10;
       };
     };
+
+    lanzaboote = {
+      enable = lib.mkDefault false;
+      pkiBundle = "/var/lib/sbctl";
+      configurationLimit = 10;
+    };
+
     kernelPackages = pkgs.linuxPackages_zen;
-    
+
     # Silent boot
     kernelParams = [
       "quiet"
@@ -22,15 +31,15 @@
     ];
     consoleLogLevel = 0;
 
-     plymouth = {
-       enable = true;
-       theme = lib.mkForce "connect";
-       themePackages = with pkgs; [
-         (adi1090x-plymouth-themes.override {
-           selected_themes = ["connect"];
-         })
-       ];
-     };
+    plymouth = {
+      enable = true;
+      theme = lib.mkForce "connect";
+      themePackages = with pkgs; [
+        (adi1090x-plymouth-themes.override {
+          selected_themes = [ "connect" ];
+        })
+      ];
+    };
   };
 
   # To avoid systemd services hanging on shutdown

@@ -3,7 +3,7 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    
+
     stylix = {
       url = "github:nix-community/stylix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -19,8 +19,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     
-    nur.url = "github:nix-community/NUR";
-    nix-gaming.url = "github:fufexan/nix-gaming";
+    lanzaboote = {
+      url = "github:nix-community/lanzaboote/v1.2.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     nix-flatpak.url = "github:gmodena/nix-flatpak";
     
     spicetify-nix = {
@@ -45,15 +48,9 @@ outputs = { nixpkgs, ... }@inputs:
           allowUnfree = true;
           nvidia.acceptLicense = true;
           problems.handlers = {
-            "gtk+".broken = "warn"; # onlyoffice-desktopeditors braucht noch gtk2
+            "gtk+".broken = "warn"; # onlyoffice-desktopeditors still needs gtk2
           };
-          permittedInsecurePackages = [
-            "electron-40.10.5" # required by winboat
-          ];
         };
-        nixpkgs.overlays = [
-          inputs.nur.overlays.default
-        ];
       };
       
       sharedModules = [
@@ -61,27 +58,19 @@ outputs = { nixpkgs, ... }@inputs:
         {
           home-manager.useGlobalPkgs = true;
           home-manager.useUserPackages = true;
-          home-manager.extraSpecialArgs = { inherit inputs; };
         }
         inputs.stylix.nixosModules.stylix
+        inputs.lanzaboote.nixosModules.lanzaboote
       ];
+
+      mkHost = host: _: nixpkgs.lib.nixosSystem {
+        specialArgs = { inherit inputs username host; };
+        modules = [ nixpkgsSettings ] ++ sharedModules ++ [ ./hosts/devices/${host} ];
+      };
+
+      devices = nixpkgs.lib.filterAttrs (_: type: type == "directory") (builtins.readDir ./hosts/devices);
     in
     {
-      nixosConfigurations = {
-        lc-josi-01 = nixpkgs.lib.nixosSystem {
-          specialArgs = { inherit inputs username; host = "lc-josi-01"; };
-          modules = [ nixpkgsSettings ] ++ sharedModules ++ [ ./hosts/desktop ];
-        };
-
-        ln-josi-01 = nixpkgs.lib.nixosSystem {
-          specialArgs = { inherit inputs username; host = "ln-josi-01"; };
-          modules = [ nixpkgsSettings ] ++ sharedModules ++ [ ./hosts/laptop ];
-        };
-
-        srv-josi-01 = nixpkgs.lib.nixosSystem {
-          specialArgs = { inherit inputs username; host = "srv-josi-01"; };
-          modules = [ nixpkgsSettings ] ++ sharedModules ++ [ ./hosts/vm ];
-        };
-      };
+      nixosConfigurations = nixpkgs.lib.mapAttrs mkHost devices;
     };
 }

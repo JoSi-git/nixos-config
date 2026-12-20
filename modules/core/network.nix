@@ -20,19 +20,23 @@
         };
       };
     };
-    nameservers = [ "1.1.1.1" "9.9.9.9" ];
+    nameservers = [
+      "9.9.9.9#dns.quad9.net"
+      "1.1.1.1#one.one.one.one"
+    ];
     
-    firewall = {
-      enable = false; 
-      allowedTCPPorts = [ 22 80 443 59010 59011 ];
-      allowedUDPPorts = [ ];
-    };
+    firewall.enable = true;
   };
 
-  boot.extraModprobeConfig = ''
-    options iwlmvm power_scheme=1
-    options iwlwifi power_save=0 uapsd_disable=1
-  '';
+  services.resolved = {
+    enable = true;
+    settings.Resolve = {
+      DNSOverTLS = "true";
+      DNSSEC = "allow-downgrade";
+      Domains = [ "~." ];
+      FallbackDNS = [ ];
+    };
+  };
 
   hardware.bluetooth = {
     enable = true;

@@ -1,4 +1,4 @@
-{ pkgs, host, lib, ... }:
+{ pkgs, osConfig, lib, ... }:
 
 {
   programs.kitty = {
@@ -6,7 +6,7 @@
 
     font = {
       name = lib.mkForce "JetBrains Mono Nerd Font";
-      size = lib.mkForce (if host == "laptop" then 15 else 16);
+      size = lib.mkForce (if osConfig.my.role == "laptop" then 15 else 16);
     };
 
     settings = {
@@ -15,7 +15,7 @@
       scrollback_lines = 10000;
       enable_audio_bell = false;
       mouse_hide_wait = 60;
-      window_padding_width = if host == "laptop" then 5 else 10;
+      window_padding_width = if osConfig.my.role == "laptop" then 5 else 10;
 
       tab_title_template = "{index}";
       active_tab_font_style = "normal";

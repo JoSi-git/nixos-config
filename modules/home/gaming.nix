@@ -2,17 +2,18 @@
 {
   home.packages = with pkgs; [
     ## Utils
-    gamemode
     winetricks
     wineWow64Packages.wayland
 
     lutris
 
     heroic
-    headsetcontrol
     prismlauncher
 
     ## Libaries
     sdl3
   ];
+
+  # Stable SDL3 path for Prism (-Dorg.lwjgl.sdl.libname)
+  home.file.".local/lib/libSDL3.so".source = "${pkgs.sdl3.lib}/lib/libSDL3.so";
 }

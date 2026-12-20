@@ -2,7 +2,7 @@
 {
   home.packages = with pkgs; [ swayosd ];
 
-  wayland.windowManager.hyprland.extraLuaFiles."30-swayosd" = ./lua/30-swayosd.lua;
+  wayland.windowManager.hyprland.extraLuaFiles."30-swayosd" = ./30-swayosd.lua;
 
   xdg.configFile."swayosd/style.css".text = ''
     * {

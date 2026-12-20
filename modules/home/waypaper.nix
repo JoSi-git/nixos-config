@@ -2,6 +2,8 @@
 {
   home.packages = (with pkgs; [ waypaper ]);
 
+  services.awww.enable = true;
+
   xdg.configFile."waypaper/config.ini".text = ''
     [Settings]
     language = en

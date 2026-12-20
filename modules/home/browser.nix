@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ config, pkgs, username, ... }:
   let
     lock-false = {
       Value = false;
@@ -17,7 +17,7 @@
       configPath = ".mozilla/firefox";
       
       profiles = {
-          josi = {
+          ${username} = {
             extensions.force = true;
           };
         };

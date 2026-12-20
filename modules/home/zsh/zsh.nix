@@ -1,4 +1,4 @@
-{ hostname, config, pkgs, host, ... }:
+{ config, pkgs, host, ... }:
 {
   programs.zsh = {
     enable = true;

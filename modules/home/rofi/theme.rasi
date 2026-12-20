@@ -70,7 +70,7 @@ error-message {
     text-color:                  @foreground;
 }
 
-/* Süstiges Gmües*/
+/* Misc */
 
 * {
   rosewater:      #f5e0dc;

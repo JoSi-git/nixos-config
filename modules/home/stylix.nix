@@ -1,4 +1,4 @@
-{ lib, pkgs, config, ... }:
+{ lib, pkgs, config, username, ... }:
 {
   config = {
     stylix = {
@@ -12,7 +12,7 @@
       
       targets.firefox.enable = true;
       targets.firefox.colorTheme.enable = true;
-      targets.firefox.profileNames = [ "josi" ];
+      targets.firefox.profileNames = [ username ];
       
       # See https://tinted-theming.github.io/tinted-gallery/ for more schemes
       base16Scheme = {

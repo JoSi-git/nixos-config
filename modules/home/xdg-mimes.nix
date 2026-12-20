@@ -18,7 +18,7 @@ let
     blender  = [ "blender.desktop" ];
     rdp      = [ "org.remmina.Remmina.desktop" ];
     drawio   = [ "drawio.desktop" ];
-    discord  = [ "discord.desktop" ];
+    discord  = [ "vesktop.desktop" ];
   };
 
   mimeMap = {

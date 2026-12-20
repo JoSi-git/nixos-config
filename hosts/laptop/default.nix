@@ -1,22 +1,28 @@
-{ pkgs, config, ... }: {
-  
-  imports = [  
-    ./hardware-configuration.nix
-    ../../modules/core
-  ];
+{ pkgs, config, lib, ... }:
+{
+  imports = [ ../../modules/core ];
+
+  my = {
+    role = "laptop";
+    desktop.enable = lib.mkDefault true;
+    docker.enable = lib.mkDefault true;
+    flatpak.enable = lib.mkDefault true;
+    gaming.enable = lib.mkDefault true;
+    onepassword.enable = lib.mkDefault true;
+    printing.enable = lib.mkDefault true;
+  };
 
   environment.systemPackages = with pkgs; [
     acpi
     brightnessctl
     powertop
-    asusctl
     python3
+    config.boot.kernelPackages.cpupower
+    cpupower-gui
   ];
-  
+
   services = {
     power-profiles-daemon.enable = true;
-
-    asusd.enable = true;
 
     upower = {
       enable = true;
@@ -26,47 +32,25 @@
       criticalPowerAction = "PowerOff";
     };
 
-    tlp.settings = {
-      CPU_ENERGY_PERF_POLICY_ON_AC = "power";
-      CPU_ENERGY_PERF_POLICY_ON_BAT = "power";
-
-      CPU_BOOST_ON_AC = 1;
-      CPU_BOOST_ON_BAT = 1;
-
-      CPU_HWP_DYN_BOOST_ON_AC = 1;
-      CPU_HWP_DYN_BOOST_ON_BAT = 1;
-
-      PLATFORM_PROFILE_ON_AC = "performance";
-      PLATFORM_PROFILE_ON_BAT = "performance";
-
-      INTEL_GPU_MIN_FREQ_ON_AC = 500;
-      INTEL_GPU_MIN_FREQ_ON_BAT = 500;
-    };
+    udev.extraRules = ''
+      SUBSYSTEM=="power_supply", ATTR{type}=="Mains", ACTION=="change", RUN+="${pkgs.systemd}/bin/systemctl start --no-block power-profile-auto.service"
+    '';
   };
 
-  boot = {
-    # kernelModules = [ "acpi_call" ];
-    extraModulePackages =
-      with config.boot.kernelPackages;
-      [
-        # acpi_call
-        cpupower
-      ]
-      ++ [ pkgs.cpupower-gui ];
-  };
-
-  systemd.services.setKbdLight = {
-    description = "Set Keyboard Backlight to Static White using asusctl aura";
-    after = [ "multi-user.target" "asusd.service" ];
+  systemd.services.power-profile-auto = {
+    description = "Switch power profile on AC/battery change";
+    after = [ "power-profiles-daemon.service" ];
+    wants = [ "power-profiles-daemon.service" ];
     wantedBy = [ "multi-user.target" ];
-
-    serviceConfig = {
-      Type = "oneshot";
-      ExecStart = ''
-        ${pkgs.asusctl}/bin/asusctl aura effect static -c ffffff
-      '';
-      RemainAfterExit = true;
-    };
+    path = [ pkgs.power-profiles-daemon pkgs.coreutils ];
+    serviceConfig.Type = "oneshot";
+    script = ''
+      profile=power-saver
+      for ps in /sys/class/power_supply/*; do
+        [ "$(cat "$ps/type" 2>/dev/null)" = "Mains" ] || continue
+        [ "$(cat "$ps/online" 2>/dev/null)" = "1" ] && profile=performance
+      done
+      powerprofilesctl set "$profile"
+    '';
   };
 }
-

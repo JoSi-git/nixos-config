@@ -84,8 +84,7 @@
     thunderbird           # e-mail client
     vscodium              # IDE
     vlc                   # media player
-    discord               # discord client
-    teamspeak6-client     # discord alternatives
+    # discord -> modules/home/vesktop.nix
     zenity                # gtk based message windows
   ];
 }
