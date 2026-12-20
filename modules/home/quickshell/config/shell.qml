@@ -6,6 +6,7 @@ import Quickshell.Services.Notifications
 import "Bar/services"
 import "Bar/eastereggs"
 import "Bar/windows"
+import "Golem"
 
 ShellRoot {
     id: rootqs
@@ -13,9 +14,10 @@ ShellRoot {
 
     NotificationServer {
         keepOnReload: false
+        actionsSupported: true
         onNotification: notif => {
             notif.tracked = true
-            notifPopup.notify(notif.summary, notif.body, notif.appName, notif.appId)
+            notifPopup.notify(notif)
             rootqs.notifications.append({ "notif": notif })
             notif.closed.connect(() => {
                 for (let i = 0; i < rootqs.notifications.count; i++) {
@@ -39,9 +41,8 @@ ShellRoot {
 
     NotifPopup { id: notifPopup }
     ActivateLinux {}
-
-    // always loaded so it can animate shut; its processes only run while open
     SystemScroll {}
+    Golem {}
 
     IpcHandler {
         target: "sysinfo"

@@ -17,17 +17,30 @@ PanelWindow {
     property string title: ""
     property string body: ""
     property string appName: ""
-    property string appId: ""
+    property string iconSource: ""
+    property var    notif: null
 
     property real contentSlideX: 120
     property real contentRotation: 10
     property real contentOpacity: 0
 
-    function notify(summary, body, app, id) {
-        root.title   = summary
-        root.body    = body
-        root.appName = app || "Notification"
-        root.appId   = id  || ""
+    function resolveIcon(icon, entry, app) {
+        if (icon && (icon.startsWith("/") || icon.startsWith("file://") || icon.startsWith("image://")))
+            return icon.startsWith("/") ? "file://" + icon : icon
+        for (const name of [icon, entry, (app || "").toLowerCase()]) {
+            if (!name) continue
+            const path = Quickshell.iconPath(name, true)
+            if (path) return path
+        }
+        return ""
+    }
+
+    function notify(n) {
+        root.notif       = n
+        root.title       = n.summary
+        root.body        = n.body
+        root.appName     = n.appName || "Notification"
+        root.iconSource  = resolveIcon(n.appIcon, n.desktopEntry, n.appName)
         root.contentSlideX   = 120
         root.contentRotation = 10
         root.visible = true
@@ -169,7 +182,7 @@ PanelWindow {
             border.width: 1
 
             TapHandler {
-                onTapped: { timer.stop(); hideAnim.start() }
+                onTapped: { timer.stop(); NotifActions.activate(root.notif); hideAnim.start() }
             }
 
             ColumnLayout {
@@ -187,7 +200,7 @@ PanelWindow {
                         Image {
                             id: appIcon
                             anchors.fill: parent
-                            source: Quickshell.iconPath(root.appId || root.appName.toLowerCase(), "")
+                            source: root.iconSource
                             sourceSize: Qt.size(20, 20)
                             visible: status === Image.Ready
                         }
@@ -195,9 +208,9 @@ PanelWindow {
                         Text {
                             anchors.centerIn: parent
                             visible: appIcon.status !== Image.Ready
-                            text: ""
+                            text: "\uf0f3"
                             font { family: "Symbols Nerd Font Mono"; pixelSize: 18 }
-                            color: Style.colAqua
+                            color: Style.colYellow
                         }
                     }
 

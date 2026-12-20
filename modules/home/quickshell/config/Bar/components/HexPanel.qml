@@ -25,9 +25,6 @@ Item {
     implicitWidth: container.implicitWidth + (hexHeight * 1.1) + 2
     anchors.verticalCenter: parent ? parent.verticalCenter : undefined
 
-    layer.enabled: true
-    layer.samples: 8
-
     property color effectiveBgColor: hoverHandler.hovered ? Qt.lighter(hexRoot.bgColor, 1.3) : hexRoot.bgColor
     Behavior on effectiveBgColor { ColorAnimation { duration: 150 } }
 
@@ -40,6 +37,7 @@ Item {
         width: parent.width
         height: hexRoot.hexHeight + 1
         antialiasing: true
+        preferredRendererType: Shape.CurveRenderer
         ShapePath {
             strokeColor: "transparent"
             fillColor: hexRoot.borderColor
@@ -65,6 +63,7 @@ Item {
             width: parent.width
             height: hexRoot.hexHeight
             antialiasing: true
+            preferredRendererType: Shape.CurveRenderer
             ShapePath {
                 strokeColor: "transparent"
                 fillColor: hexRoot.effectiveBgColor

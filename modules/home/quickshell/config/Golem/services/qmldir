@@ -1,0 +1,10 @@
+module Golem.services
+singleton GolemState 1.0 GolemState.qml
+singleton Frame 1.0 Frame.qml
+singleton HyprState 1.0 HyprState.qml
+singleton Placement 1.0 Placement.qml
+singleton Brain 1.0 Brain.qml
+singleton Sensors 1.0 Sensors.qml
+singleton Prank 1.0 Prank.qml
+singleton Stash 1.0 Stash.qml
+singleton Hobbies 1.0 Hobbies.qml

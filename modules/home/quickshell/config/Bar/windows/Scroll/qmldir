@@ -1,0 +1,3 @@
+module Bar.windows.Scroll
+ParchmentScroll 1.0 ParchmentScroll.qml
+WaxSeal 1.0 WaxSeal.qml

@@ -1,0 +1,74 @@
+Golem commands
+==============
+
+All commands go through Quickshell IPC:
+
+    qs ipc -p ~/.config/quickshell call golem <command> [argument]
+
+"show" clashes with a built-in qs command, so it needs a "--":
+
+    qs ipc -p ~/.config/quickshell call -- golem show
+
+
+On / off
+--------
+hide                 Turn the golem off. Stays off after a restart.
+show                 Turn the golem back on.
+toggle               Switch between on and off.
+status               Print his current state as JSON (place, animation, activity, monitors, windows).
+
+
+Moving him
+----------
+reroll               Hop to a new random place.
+summon               Bring him to the focused monitor.
+shoo                 Send him to another monitor (same as a double click on him).
+walk                 Walk a short way along his edge.
+place <kind>         Move to a place of that kind on his monitor.
+                     Kinds: bar, top, bottom, floor, floorpeek.
+
+
+Moods
+-----
+sleep                Fall asleep (same as a right click).
+wake                 Wake up.
+dance                Dance for a while.
+sneeze               Sneeze once.
+tickle               Tickle him. Twice in a row makes him tumble over laughing.
+
+
+Hobbies
+-------
+fish                 Fish for 15 s. Only works while he sits on a window top edge.
+catchfish <kind>     Play a catch right away (not counted).
+                     Kinds: trout, goldfish, stonefish, glowfish.
+pebble               Search the ground for a pebble.
+rappel               Rappel down on a side monitor, hang for a while, climb back up.
+stash                Print the caught fish and found pebbles.
+
+
+Cursor pranks
+-------------
+fishcursor           Arm cursor fishing once: leave the mouse still below any edge
+                     and he fishes it up, wiggles it and drops it.
+prank                Arm cursor carrying once: leave the mouse still near his edge
+                     and he sneaks over, grabs it and carries it away.
+disarm               Cancel an armed prank.
+                     Moving the mouse always aborts a prank.
+
+
+Debugging
+---------
+play <name>          Play one animation. An unknown name lists all animations.
+
+
+Files
+-----
+config.json          All settings, grouped by feature. Changes apply on save.
+                     Each feature has its own *Enabled switch
+                     (sneezeEnabled, tickleEnabled, fishEnabled, pebbleEnabled,
+                     rappelEnabled, cursorFishEnabled, prankEnabled).
+state.json           Caught fish, pebbles and the on/off switch.
+                     Lives in ~/.local/state/quickshell/by-shell/<id>/golem/.
+                     Edit or delete it to reset the counters.
+assets/              Sprite sheet (golem.png) and animation data (anims.json).

@@ -56,15 +56,10 @@ Item {
         root.micListening = true
     }
 
-    Image {
+    SoundPipeVisualizer {
+        id: pipeViz
         anchors.centerIn: parent
-        source: "../../assets/pipe_organ_themed.svg"
-        width: Math.min(parent.width, parent.height) * 0.82
-        height: width
-        fillMode: Image.PreserveAspectFit
-        sourceSize: Qt.size(512, 512)
-        smooth: true
-        SoundPipeVisualizer { id: pipeViz }
+        targetHeight: Math.min(root.width, root.height) * 0.82
     }
 
     Column {

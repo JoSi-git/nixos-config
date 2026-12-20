@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import "../../components"
+import "../../services"
 import "../../.."
 
 Item {
@@ -149,7 +150,8 @@ Item {
             }
         }
 
-        HoverHandler { id: cardHover }
+        HoverHandler { id: cardHover; cursorShape: Qt.PointingHandCursor }
+        TapHandler   { onTapped: NotifActions.activate(card.notif) }
 
         Rectangle {
             anchors.fill: parent
@@ -204,7 +206,7 @@ Item {
                     Layout.preferredHeight: 18
                     Layout.alignment: Qt.AlignVCenter
                     HoverHandler { id: dismissHover }
-                    TapHandler   { onTapped: card.notif?.dismiss() }
+                    TapHandler   { gesturePolicy: TapHandler.WithinBounds; onTapped: card.notif?.dismiss() }
 
                     HexShape {
                         anchors.fill: parent
@@ -261,7 +263,7 @@ Item {
                         width:  actionLabel.implicitWidth + 16
                         height: 18
                         HoverHandler { id: actionHover }
-                        TapHandler   { onTapped: actionItem.modelData.invoke() }
+                        TapHandler   { gesturePolicy: TapHandler.WithinBounds; onTapped: actionItem.modelData.invoke() }
 
                         Rectangle {
                             anchors.fill: parent

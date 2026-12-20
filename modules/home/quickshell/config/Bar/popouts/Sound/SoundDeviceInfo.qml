@@ -5,10 +5,11 @@ import Quickshell.Services.Pipewire
 import "../../.."
 
 Item {
+    id: root
     anchors.fill: parent
 
     readonly property var sink: Pipewire.defaultAudioSink
-    PwObjectTracker { objects: sink ? [sink] : [] }
+    PwObjectTracker { objects: root.sink ? [root.sink] : [] }
 
     property string rate:     "—"
     property string depth:    "—"
@@ -16,43 +17,38 @@ Item {
     property string latency:  "—"
     property string driver:   "—"
 
-    property int _hz: 0
+    function refresh() {
+        infoProc.running = false
+        infoProc.running = true
+    }
 
-    onSinkChanged: if (!infoProc.running) infoProc.running = true
+    onSinkChanged: {
+        rate = "—"; depth = "—"; channels = "—"; latency = "—"; driver = "—"
+        refresh()
+    }
 
     Process {
         id: infoProc
         running: true
         command: ["bash", "-c",
-            "wpctl inspect @DEFAULT_AUDIO_SINK@ 2>/dev/null | grep -E 'audio\\.channels|node\\.max-latency|alsa\\.resolution_bits|alsa\\.driver_name'"
+            "wpctl inspect @DEFAULT_AUDIO_SINK@ 2>/dev/null | grep -E 'audio\\.channels|node\\.max-latency|alsa\\.resolution_bits|alsa\\.driver_name|api\\.alsa\\.period-size'"
         ]
         stdout: StdioCollector {
             onStreamFinished: {
-                _hz = 0
+                var hz = 0, period = 0
+                var r = "—", d = "—", c = "—", l = "—", dr = "—"
                 for (var line of text.trim().split("\n")) {
                     var m = line.match(/"([^"]+)"/)
                     if (!m) continue
                     var val = m[1]
-                    if      (line.includes("audio.channels"))      { var n = parseInt(val); channels = n === 1 ? "Mono" : n === 2 ? "Stereo" : n + "ch" }
-                    else if (line.includes("node.max-latency"))    { _hz = parseInt(val.split("/")[1]); rate = Math.round(_hz / 1000) + " kHz" }
-                    else if (line.includes("alsa.resolution_bits")){ depth  = val + " Bit" }
-                    else if (line.includes("alsa.driver_name"))    { driver = val.replace(/^snd_/, "").replace(/_/g, " ").toUpperCase() }
+                    if      (line.includes("audio.channels"))       { var n = parseInt(val); c = n === 1 ? "Mono" : n === 2 ? "Stereo" : n + "ch" }
+                    else if (line.includes("node.max-latency"))     { hz = parseInt(val.split("/")[1]); r = Math.round(hz / 1000) + " kHz" }
+                    else if (line.includes("alsa.resolution_bits")) { d = val + " Bit" }
+                    else if (line.includes("alsa.driver_name"))     { dr = val.replace(/^snd_/, "").replace(/_/g, " ").toUpperCase() }
+                    else if (line.includes("api.alsa.period-size")) { period = parseInt(val) }
                 }
-                if (!latencyProc.running) latencyProc.running = true
-            }
-        }
-    }
-
-    Process {
-        id: latencyProc
-        command: ["bash", "-c",
-            "wpctl inspect @DEFAULT_AUDIO_SINK@ 2>/dev/null | grep 'api\\.alsa\\.period-size'"
-        ]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                var m = text.match(/"([^"]+)"/)
-                if (m && _hz > 0)
-                    latency = (parseInt(m[1]) / _hz * 1000).toFixed(1) + " ms"
+                if (hz > 0 && period > 0) l = (period / hz * 1000).toFixed(1) + " ms"
+                root.rate = r; root.depth = d; root.channels = c; root.latency = l; root.driver = dr
             }
         }
     }
@@ -61,7 +57,7 @@ Item {
         interval: 5000
         running: true
         repeat: true
-        onTriggered: if (!latencyProc.running) latencyProc.running = true
+        onTriggered: root.refresh()
     }
 
     ColumnLayout {

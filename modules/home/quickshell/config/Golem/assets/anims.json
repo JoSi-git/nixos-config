@@ -1,0 +1,208 @@
+{
+  "frameSize": 40,
+  "anchor": {
+    "x": 20,
+    "y": 39,
+    "note": "Fusspunkt des Golems im Frame (Unterkante der Füsse)"
+  },
+  "seatY": 35,
+  "peekEdgeY": 36,
+  "points": {
+    "fishLine": {
+      "x": 1,
+      "fromY": 39,
+      "note": "fish: Angelschnur ab hier senkrecht nach unten weiterzeichnen (1 px, Farbe #aaaab4)"
+    },
+    "rope": {
+      "x": 30,
+      "toY": 0,
+      "note": "rappel/climb: Seil von hier senkrecht nach oben bis zur Kante weiterzeichnen (1 px, Farben #96704a / #6e5032 abwechselnd)"
+    },
+    "cursorHand": {
+      "x": 11,
+      "y": 18,
+      "note": "carry: hier sitzt die Spitze des echten Cursors"
+    }
+  },
+  "fishTypes": {
+    "trout": {
+      "animation": "fish_catch",
+      "weight": 50
+    },
+    "goldfish": {
+      "animation": "fish_catch_goldfish",
+      "weight": 30
+    },
+    "stonefish": {
+      "animation": "fish_catch_stonefish",
+      "weight": 15
+    },
+    "glowfish": {
+      "animation": "fish_catch_glowfish",
+      "weight": 5
+    }
+  },
+  "animations": {
+    "idle": {
+      "row": 0,
+      "frames": 24,
+      "ms": 125,
+      "loop": true
+    },
+    "walk": {
+      "row": 1,
+      "frames": 8,
+      "ms": 90,
+      "loop": true
+    },
+    "sit": {
+      "row": 2,
+      "frames": 16,
+      "ms": 140,
+      "loop": true
+    },
+    "sleep": {
+      "row": 3,
+      "frames": 16,
+      "ms": 220,
+      "loop": true
+    },
+    "wake": {
+      "row": 4,
+      "frames": 8,
+      "ms": 160,
+      "loop": false,
+      "next": "sit"
+    },
+    "hop": {
+      "row": 5,
+      "frames": 7,
+      "ms": 80,
+      "loop": false,
+      "next": "idle"
+    },
+    "peek": {
+      "row": 6,
+      "frames": 6,
+      "ms": 110,
+      "loop": false,
+      "next": "peek_idle"
+    },
+    "peek_idle": {
+      "row": 7,
+      "frames": 16,
+      "ms": 180,
+      "loop": true
+    },
+    "shock": {
+      "row": 8,
+      "frames": 6,
+      "ms": 110,
+      "loop": false,
+      "next": "idle"
+    },
+    "dance": {
+      "row": 9,
+      "frames": 8,
+      "ms": 160,
+      "loop": true
+    },
+    "sweat": {
+      "row": 10,
+      "frames": 8,
+      "ms": 130,
+      "loop": true
+    },
+    "fish": {
+      "row": 11,
+      "frames": 16,
+      "ms": 160,
+      "loop": true
+    },
+    "fish_catch": {
+      "row": 12,
+      "frames": 8,
+      "ms": 130,
+      "loop": false,
+      "next": "sit"
+    },
+    "sneeze": {
+      "row": 13,
+      "frames": 8,
+      "ms": 130,
+      "loop": false,
+      "next": "idle"
+    },
+    "sneak": {
+      "row": 14,
+      "frames": 8,
+      "ms": 140,
+      "loop": true
+    },
+    "carry": {
+      "row": 15,
+      "frames": 6,
+      "ms": 90,
+      "loop": true
+    },
+    "rappel": {
+      "row": 16,
+      "frames": 8,
+      "ms": 200,
+      "loop": true
+    },
+    "climb": {
+      "row": 17,
+      "frames": 4,
+      "ms": 160,
+      "loop": true
+    },
+    "tickle": {
+      "row": 18,
+      "frames": 6,
+      "ms": 90,
+      "loop": true
+    },
+    "tumble": {
+      "row": 19,
+      "frames": 10,
+      "ms": 120,
+      "loop": false,
+      "next": "idle"
+    },
+    "pebble_search": {
+      "row": 20,
+      "frames": 12,
+      "ms": 170,
+      "loop": true
+    },
+    "pebble_found": {
+      "row": 21,
+      "frames": 8,
+      "ms": 150,
+      "loop": false,
+      "next": "idle"
+    },
+    "fish_catch_goldfish": {
+      "row": 22,
+      "frames": 8,
+      "ms": 130,
+      "loop": false,
+      "next": "sit"
+    },
+    "fish_catch_glowfish": {
+      "row": 23,
+      "frames": 8,
+      "ms": 130,
+      "loop": false,
+      "next": "sit"
+    },
+    "fish_catch_stonefish": {
+      "row": 24,
+      "frames": 8,
+      "ms": 130,
+      "loop": false,
+      "next": "sit"
+    }
+  }
+}

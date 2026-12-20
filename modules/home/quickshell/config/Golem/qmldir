@@ -1,0 +1,7 @@
+module Golem
+singleton GolemConfig 1.0 GolemConfig.qml
+Golem 1.0 Golem.qml
+GolemWindow 1.0 GolemWindow.qml
+GolemSprite 1.0 GolemSprite.qml
+GolemNotes 1.0 GolemNotes.qml
+PixelArt 1.0 PixelArt.qml

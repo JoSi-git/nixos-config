@@ -1,134 +1,114 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 
-// Odometer-style text: digits roll vertically to their new value, every other
-// character is drawn as-is. Cells are addressed by index and persist, so an
-// updating string animates instead of being rebuilt.
 Item {
     id: root
 
     property string text:      ""
     property int    cellCount: 12
-    property int    duration:  320
+    property int    duration:  260
     property color  color:     "white"
     property font   font
 
-    implicitWidth:  cellRow.implicitWidth
+    property var rolling: []
+
+    readonly property string staticText: {
+        let out = ""
+        for (let i = 0; i < root.text.length; i++)
+            out += root.rolling[i] ? " " : root.text.charAt(i)
+        return out
+    }
+
+    implicitWidth:  staticLabel.implicitWidth
     implicitHeight: metrics.height
 
     FontMetrics { id: metrics; font: root.font }
 
-    // widest digit, so a cell keeps its size while its value changes
-    readonly property real digitWidth: {
-        const _ = metrics.font
-        let w = 0
-        for (let i = 0; i < 10; i++) w = Math.max(w, metrics.advanceWidth(String(i)))
-        return Math.ceil(w)
+    function setRolling(i, on) {
+        const r = root.rolling.slice()
+        r[i] = on
+        root.rolling = r
     }
 
-    Row {
-        id: cellRow
+    Text {
+        id: staticLabel
         height: root.height
+        verticalAlignment: Text.AlignVCenter
+        text:  root.staticText
+        font:  root.font
+        renderType: Text.NativeRendering
+        color: root.color
+    }
 
-        Repeater {
-            model: root.cellCount
+    Repeater {
+        model: root.cellCount
 
-            delegate: Item {
-                id: cell
+        delegate: Item {
+            id: cell
 
-                required property int index
+            required property int index
 
-                readonly property string ch: root.text.charAt(cell.index)
+            readonly property string ch: root.text.charAt(cell.index)
 
-                // the glyph being rendered: holds the last non-empty character
-                // so a cell slides out instead of blinking away
-                property string shown: ""
-                readonly property bool isDigit: cell.shown >= "0" && cell.shown <= "9"
-                readonly property real fullWidth: cell.isDigit
-                    ? root.digitWidth
-                    : (cell.shown === "" ? 0 : Math.ceil(metrics.advanceWidth(cell.shown)))
+            property string cur:  ""
+            property string prev: ""
+            property real   progress: 1
+            property bool   ready: false
 
-                // 0-9 followed by a repeated 0, so 9 -> 0 keeps rolling in the
-                // same direction instead of spinning back up
-                property int  slot:     0
-                property bool animated: true
-                property bool ready:    false
+            x:       metrics.advanceWidth(root.text.substring(0, cell.index))
+            width:   metrics.advanceWidth(cell.cur)
+            height:  root.height
+            clip:    true
+            visible: slide.running
 
-                height: cellRow.height
-                width:  cell.ch === "" ? 0 : cell.fullWidth
-                clip:   true
+            NumberAnimation {
+                id: slide
+                target: cell
+                property: "progress"
+                from: 0
+                to: 1
+                duration: root.duration
+                easing.type: Easing.OutCubic
+                onRunningChanged: root.setRolling(cell.index, slide.running)
+            }
 
-                Behavior on width {
-                    NumberAnimation { duration: root.duration; easing.type: Easing.OutCubic }
+            onChChanged: {
+                if (cell.ch === cell.cur) return
+                if (!cell.ready || cell.cur === "" || cell.ch === "") {
+                    slide.stop()
+                    cell.cur = cell.ch
+                    return
                 }
-                Behavior on slot {
-                    enabled: cell.ready && cell.animated
-                    NumberAnimation { duration: root.duration; easing.type: Easing.OutCubic }
-                }
+                cell.prev = cell.cur
+                cell.cur  = cell.ch
+                slide.restart()
+            }
 
-                function roll() {
-                    const target = parseInt(cell.shown)
-                    const from   = cell.slot % 10
-                    if (isNaN(target) || target === from) return
-                    if (target < from) {
-                        cell.slot = 10          // roll across the repeated zero
-                        wrapBack.restart()
-                    } else {
-                        cell.slot = target
-                    }
-                }
+            Component.onCompleted: {
+                cell.cur   = cell.ch
+                cell.ready = true
+            }
 
-                onChChanged:    if (cell.ch !== "") cell.shown = cell.ch
-                onShownChanged: if (cell.ready && cell.isDigit) cell.roll()
+            Text {
+                width:  cell.width
+                height: root.height
+                y:      Math.round(-cell.progress * root.height)
+                verticalAlignment: Text.AlignVCenter
+                text:  cell.prev
+                font:  root.font
+                renderType: Text.NativeRendering
+                color: root.color
+            }
 
-                // the first value is placed, not rolled: animating it here
-                // would be cut short by the rest of the component loading
-                Component.onCompleted: {
-                    cell.shown = cell.ch
-                    cell.slot  = cell.isDigit ? parseInt(cell.shown) : 0
-                    cell.ready = true
-                }
-
-                Timer {
-                    id: wrapBack
-                    interval: root.duration + 30
-                    onTriggered: {
-                        cell.animated = false
-                        cell.slot     = 0
-                        cell.animated = true
-                        cell.roll()
-                    }
-                }
-
-                Column {
-                    visible: cell.isDigit
-                    y: -cell.slot * cellRow.height
-
-                    Repeater {
-                        model: 11
-                        delegate: Text {
-                            required property int index
-                            width:  root.digitWidth
-                            height: cellRow.height
-                            horizontalAlignment: Text.AlignHCenter
-                            verticalAlignment:   Text.AlignVCenter
-                            text:  index % 10
-                            font:  root.font
-                            color: root.color
-                        }
-                    }
-                }
-
-                Text {
-                    visible: !cell.isDigit
-                    width:   cell.fullWidth
-                    height:  cellRow.height
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment:   Text.AlignVCenter
-                    text:  cell.shown
-                    font:  root.font
-                    color: root.color
-                }
+            Text {
+                width:  cell.width
+                height: root.height
+                y:      Math.round((1 - cell.progress) * root.height)
+                verticalAlignment: Text.AlignVCenter
+                text:  cell.cur
+                font:  root.font
+                renderType: Text.NativeRendering
+                color: root.color
             }
         }
     }

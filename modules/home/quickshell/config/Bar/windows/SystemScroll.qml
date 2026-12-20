@@ -6,53 +6,76 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 import "../services"
 import "../.."
+import "Scroll"
 
-// A scroll that unrolls upward off the bottom edge. It is a layer surface, not
-// a window: it stays docked to the bottom and takes keyboard focus so the
-// filter works and Escape closes it.
 PanelWindow {
-    id: scroll
+    id: root
 
     readonly property bool shown: SysInfoState.open
-    readonly property string mono: "JetBrains Mono Nerd Font"
 
-    screen: {
-        const want = Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : ""
-        for (const s of Quickshell.screens) if (s.name === want) return s
-        return Quickshell.screens.length > 0 ? Quickshell.screens[0] : null
-    }
+    property var targetScreen: Quickshell.screens.length > 0 ? Quickshell.screens[0] : null
+    screen: root.targetScreen
 
-    anchors.bottom: true
-    implicitWidth: 940
-    implicitHeight: Math.min(paper.wanted + scroll.rodH, (scroll.screen ? scroll.screen.height : 1080) - 80)
+    anchors { top: true; bottom: true; left: true; right: true }
+    exclusionMode: ExclusionMode.Ignore
     color: "transparent"
-    exclusiveZone: 0
-    visible: scroll.paperH > 1
+    visible: root.shown || root.rise > 0
 
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "quickshell-scroll"
-    WlrLayershell.keyboardFocus: scroll.shown ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-
-    // how much of the scroll has been pulled out; the body rides on it
-    property real paperH: scroll.shown ? body.height : 0
-    Behavior on paperH {
-        NumberAnimation { duration: 560; easing.type: Easing.OutCubic }
-    }
+    WlrLayershell.keyboardFocus: root.shown ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     mask: Region {
-        x: 0
-        y: scroll.height - scroll.paperH
-        width: scroll.width
-        height: scroll.paperH
+        width: root.shown ? root.width : 0
+        height: root.shown ? root.height : 0
     }
 
-    // ---------------------------------------------------------------- fetch --
+    function pickScreen() {
+        const want = Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : ""
+        for (const s of Quickshell.screens) if (s.name === want) { root.targetScreen = s; return }
+    }
+
+    onShownChanged: {
+        if (!root.shown) {
+            showAnim.stop()
+            hideAnim.start()
+            return
+        }
+        hideAnim.stop()
+        showAnim.start()
+        root.pickScreen()
+        filter.text = ""
+        listView.contentY = 0
+        Qt.callLater(() => filter.forceActiveFocus())
+    }
+
+    property real rise: 0
+    property real openness: 0
+
+    SequentialAnimation {
+        id: showAnim
+        NumberAnimation { target: root; property: "rise"; to: 1; duration: 320; easing.type: Easing.OutCubic }
+        NumberAnimation { target: root; property: "openness"; to: 1; duration: 1000; easing.type: Easing.OutCubic }
+    }
+    SequentialAnimation {
+        id: hideAnim
+        NumberAnimation { target: root; property: "openness"; to: 0; duration: 600; easing.type: Easing.InOutCubic }
+        NumberAnimation { target: root; property: "rise"; to: 0; duration: 260; easing.type: Easing.InCubic }
+    }
 
     property string fetchText: ""
-    property string logoText:  ""
+    property string logoText: ""
+
+    readonly property string hostName: {
+        for (const line of root.fetchText.split("\n")) {
+            if (line.indexOf(" hname ") < 0) continue
+            return line.slice(line.lastIndexOf("│") + 1).trim()
+        }
+        return "System"
+    }
 
     Process {
-        running: scroll.shown
+        running: root.shown
         command: ["fastfetch", "--logo", "none", "--pipe"]
         stdout: StdioCollector {
             onStreamFinished: {
@@ -61,24 +84,20 @@ PanelWindow {
                 for (let line of this.text.replace(/\s+$/, "").split("\n")) {
                     if (line.indexOf(" term ") >= 0) continue
                     if (line.indexOf(" shell ") >= 0 && shell !== "") {
-                        const bar = line.lastIndexOf("\u2502")
+                        const bar = line.lastIndexOf("│")
                         if (bar >= 0) line = line.slice(0, bar + 1) + "  " + shell
                     }
                     keep.push(line)
                 }
-                scroll.fetchText = keep.join("\n")
+                root.fetchText = keep.join("\n")
             }
         }
     }
 
     FileView {
         path: Quickshell.env("HOME") + "/.config/fastfetch/ascii.txt"
-        onLoaded: scroll.logoText = this.text().replace(/\s+$/, "")
+        onLoaded: root.logoText = this.text().replace(/\s+$/, "")
     }
-
-    // Colour the verbatim fastfetch output by column: the frame is wood, the
-    // key between the pipes is soft ink with a coloured glyph, the value is ink.
-    readonly property var dotInks: ["#8f2f22", "#6b6a2a", "#7a5a1f", "#4a5f46", "#3f5668", "#5c4566", "#45625e", "#6d5938"]
 
     function inkLine(line) {
         const frame = "─│┌┐└┘├┤┬┴┼╭╮╯╰"
@@ -100,12 +119,12 @@ PanelWindow {
                 if (c === "│") pipes++
                 col = Style.colPaperEdge
             } else if (c === "●") {
-                col = scroll.dotInks[dot % scroll.dotInks.length]
+                col = Style.colInkDots[dot % Style.colInkDots.length]
                 dot++
             } else if (pipes >= 2) {
                 col = Style.colInk
             } else if (pipes === 1 && c !== " " && !glyphDone) {
-                col = Style.colSeal       // the nerd font glyph of the row
+                col = Style.colSeal
                 glyphDone = true
             } else {
                 col = Style.colInkSoft
@@ -117,8 +136,6 @@ PanelWindow {
         }
         return out
     }
-
-    // ------------------------------------------------------------- keybinds --
 
     property var bindGroups: []
     property string query: ""
@@ -133,47 +150,81 @@ PanelWindow {
         "mouse:272": "LMB",  "mouse:273": "RMB",
         "mouse_up":  "Wheel ↑", "mouse_down": "Wheel ↓",
         "left": "←", "down": "↓", "up": "↑", "right": "→",
-        "equal": "=", "minus": "-", "bracketleft": "[", "bracketright": "]"
+        "equal": "=", "minus": "-", "bracketleft": "[", "bracketright": "]",
+        "escape": "Esc", "tab": "Tab", "space": "Space", "print": "Print",
+        "caps_lock": "Caps", "scroll_lock": "ScrLk", "num_lock": "NumLk",
+        "xf86audioraisevolume": "Vol +", "xf86audiolowervolume": "Vol −",
+        "xf86audiomute": "Mute", "xf86audioplay": "Play", "xf86audiostop": "Stop",
+        "xf86audionext": "Next", "xf86audioprev": "Prev",
+        "xf86monbrightnessup": "Bright +", "xf86monbrightnessdown": "Bright −"
     })
 
     readonly property var keyOrder: ["H", "J", "K", "L", "←", "↓", "↑", "→"]
 
+    readonly property var keySets: [
+        { keys: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"], label: "1 – 0" },
+        { keys: ["H", "J", "K", "L"], label: "HJKL" },
+        { keys: ["←", "↓", "↑", "→"], label: "←↓↑→" }
+    ]
+
     function prettyKey(k) {
-        if (scroll.keyNames[k] !== undefined) return scroll.keyNames[k]
+        const named = root.keyNames[k.toLowerCase()]
+        if (named !== undefined)  return named
+        if (/^f\d+$/i.test(k))    return k.toUpperCase()
         if (k.startsWith("XF86")) return k.slice(4)
         if (k.length === 1)       return k.toUpperCase()
         return k
     }
 
     function keyRank(k) {
-        const at = scroll.keyOrder.indexOf(k)
+        const at = root.keyOrder.indexOf(k)
         return at < 0 ? 100 : at
+    }
+
+    function compactKeys(keys) {
+        const full = root.keySets.filter(s => s.keys.every(k => keys.indexOf(k) >= 0))
+        const out = []
+        for (const k of keys) {
+            const set = full.find(s => s.keys.indexOf(k) >= 0)
+            if (!set) out.push(k)
+            else if (out.indexOf(set.label) < 0) out.push(set.label)
+        }
+        return out
+    }
+
+    function modRank(mods) {
+        if (mods === "SUPER")         return 0
+        if (mods.startsWith("SUPER")) return 1
+        if (mods === "")              return 9
+        return 5
+    }
+
+    function titleCase(mods) {
+        return mods.toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase())
     }
 
     function parseBinds(out) {
         let list = []
         try { list = JSON.parse(out) } catch (e) { return }
-        scroll.rawBindCount = list.length
+        root.rawBindCount = list.length
 
-        // one entry per modifier set and description, so the four direction
-        // keys collapse into a single line
         const byDesc = {}
         for (const b of list) {
             if (b.submap !== "") continue
 
-            const mods = scroll.modBits
+            const mods = root.modBits
                 .filter(m => (b.modmask & m.b) !== 0)
                 .map(m => m.n)
                 .join(" + ")
 
             let desc = b.has_description && b.description !== "" ? b.description : ""
-            if (desc === "" && b.dispatcher !== "__lua")
+            if (desc === "" && !b.dispatcher.startsWith("HL.") && b.dispatcher !== "__lua")
                 desc = (b.dispatcher + " " + b.arg).trim()
             if (desc === "") continue
 
             const id = mods + "\u0000" + desc
             if (!byDesc[id]) byDesc[id] = { mods: mods, desc: desc, keys: [] }
-            const key = scroll.prettyKey(b.key)
+            const key = root.prettyKey(b.key)
             if (byDesc[id].keys.indexOf(key) < 0) byDesc[id].keys.push(key)
         }
 
@@ -181,12 +232,13 @@ PanelWindow {
         for (const row of rows) {
             const reported = row.keys.slice()
             row.keys.sort((a, b) => {
-                const byRank = scroll.keyRank(a) - scroll.keyRank(b)
+                const byRank = root.keyRank(a) - root.keyRank(b)
                 return byRank !== 0 ? byRank : reported.indexOf(a) - reported.indexOf(b)
             })
+            row.keys = root.compactKeys(row.keys)
         }
         rows.sort((a, b) => {
-            const ra = scroll.modRank(a.mods), rb = scroll.modRank(b.mods)
+            const ra = root.modRank(a.mods), rb = root.modRank(b.mods)
             if (ra !== rb) return ra - rb
             if (a.mods !== b.mods) return a.mods < b.mods ? -1 : 1
             return a.desc < b.desc ? -1 : 1
@@ -201,21 +253,14 @@ PanelWindow {
             }
             group.rows.push(row)
         }
-        scroll.bindGroups = groups
-    }
-
-    function modRank(mods) {
-        if (mods === "SUPER")         return 0
-        if (mods.startsWith("SUPER")) return 1
-        if (mods === "")              return 9
-        return 5
+        root.bindGroups = groups
     }
 
     readonly property var visibleGroups: {
-        const q = scroll.query.trim().toLowerCase()
-        if (q === "") return scroll.bindGroups
+        const q = root.query.trim().toLowerCase()
+        if (q === "") return root.bindGroups
         const out = []
-        for (const group of scroll.bindGroups) {
+        for (const group of root.bindGroups) {
             const rows = group.rows.filter(r =>
                 r.desc.toLowerCase().indexOf(q) >= 0
                 || r.keys.join(" ").toLowerCase().indexOf(q) >= 0
@@ -227,531 +272,372 @@ PanelWindow {
 
     readonly property int visibleCount: {
         let n = 0
-        for (const group of scroll.visibleGroups) n += group.rows.length
+        for (const group of root.visibleGroups) n += group.rows.length
         return n
     }
 
     Process {
-        running: scroll.shown
+        running: root.shown
         command: ["hyprctl", "binds", "-j"]
-        stdout: StdioCollector { onStreamFinished: scroll.parseBinds(this.text) }
+        stdout: StdioCollector { onStreamFinished: root.parseBinds(this.text) }
     }
 
-    // ---------------------------------------------------------------- paper --
+    readonly property int sheetW:     900
+    readonly property int sidePad:    36
+    readonly property int vPad:       18
+    readonly property int bottomGap:  0
+    readonly property int topGap:     72
+    readonly property int rowH:       30
+    readonly property int groupHeadH: 54
+    readonly property int groupGap:   28
+    readonly property int colGap:     44
 
-    readonly property int rodH:     24
-    readonly property int overlap:  9    // how far the paper disappears under the rod
-    readonly property int sideInset: 40
+    readonly property real fullListH: {
+        let h = 0
+        for (const g of root.bindGroups)
+            h += root.groupHeadH + 4 + Math.ceil(g.rows.length / 2) * root.rowH
+        h += Math.max(0, root.bindGroups.length - 1) * root.groupGap
+        return Math.max(h, 60)
+    }
 
-    Item {
-        id: rolled
+    MouseArea {
         anchors.fill: parent
-        clip: true
+        onClicked: mouse => {
+            const p = mapToItem(paper, mouse.x, mouse.y)
+            if (p.x < 0 || p.y < 0 || p.x > paper.width || p.y > paper.height)
+                SysInfoState.open = false
+            else
+                filter.forceActiveFocus()
+        }
+    }
 
-        // the whole scroll slides up as one piece, so nothing has to be
-        // redrawn while it unrolls
+    ParchmentScroll {
+        id: paper
+
+        readonly property real wanted: paper.d * 2 + root.vPad * 2 + body.wanted
+
+        width: root.sheetW + paper.inset * 2
+        height: Math.min(paper.wanted, root.height - root.topGap - root.bottomGap)
+        x: Math.round((root.width - width) / 2)
+        y: root.height - root.bottomGap - height + (1 - root.rise) * (paper.d * 2 + root.bottomGap + 12)
+        open: root.openness
+
+        onTopRollClicked: SysInfoState.open = false
+
         Item {
             id: body
-            width: parent.width
-            height: paper.height + scroll.rodH - scroll.overlap
-            y: rolled.height - scroll.paperH
+            anchors.fill: parent
+            anchors.leftMargin: root.sidePad
+            anchors.rightMargin: root.sidePad
+            anchors.topMargin: root.vPad
+            anchors.bottomMargin: root.vPad
 
-            Canvas {
-                id: paper
+            readonly property real wanted: plate.y + plate.height + 26 + searchRow.height + 22 + root.fullListH
 
-                readonly property real wanted: content.implicitHeight + 50
-                readonly property var ink: ({
-                    paper:     Style.colPaper.toString(),
-                    warm:      Style.colPaperWarm.toString(),
-                    edge:      Style.colPaperEdge.toString()
-                })
-
-                x: scroll.sideInset
-                y: scroll.rodH - scroll.overlap
-                width: parent.width - scroll.sideInset * 2
-                height: Math.min(paper.wanted, rolled.height - scroll.rodH)
-
-                onHeightChanged: paper.requestPaint()
-                onWidthChanged:  paper.requestPaint()
-
-                // the cut edges of a hand trimmed sheet
-                readonly property real amp: 3.0
-                readonly property real per: 150
-
-                function edgeX(side, y) {
-                    const w = Math.sin((y / paper.per) * Math.PI * 2 + (side < 0 ? 0 : 1.9)) * paper.amp
-                             + Math.sin((y / (paper.per * 0.37)) * Math.PI * 2 + (side < 0 ? 2.3 : 0.6)) * (paper.amp * 0.35)
-                    return side < 0 ? paper.amp + 1 + w : paper.width - paper.amp - 1 + w
-                }
-
-                function sheetPath(ctx) {
-                    ctx.beginPath()
-                    ctx.moveTo(paper.edgeX(-1, 0), 0)
-                    for (let y = 0; y <= paper.height; y += 5) ctx.lineTo(paper.edgeX(-1, y), y)
-                    ctx.lineTo(paper.edgeX(-1, paper.height), paper.height)
-                    ctx.lineTo(paper.edgeX(1, paper.height), paper.height)
-                    for (let y = paper.height; y >= 0; y -= 5) ctx.lineTo(paper.edgeX(1, y), y)
-                    ctx.closePath()
-                }
-
-                onPaint: {
-                    const ctx = getContext("2d")
-                    ctx.clearRect(0, 0, width, height)
-                    const w = paper.width, h = paper.height
-
-                    // a soft shadow onto the desktop, stroked outwards
-                    paper.sheetPath(ctx)
-                    for (let i = 7; i >= 1; i--) {
-                        ctx.strokeStyle = Qt.rgba(0, 0, 0, 0.055)
-                        ctx.lineWidth = i * 2.4
-                        ctx.stroke()
-                    }
-
-                    paper.sheetPath(ctx)
-                    ctx.save()
-                    ctx.clip()
-
-                    const base = ctx.createLinearGradient(0, 0, 0, h)
-                    base.addColorStop(0.00, paper.ink.warm)
-                    base.addColorStop(0.10, paper.ink.paper)
-                    base.addColorStop(0.80, paper.ink.paper)
-                    base.addColorStop(1.00, paper.ink.warm)
-                    ctx.fillStyle = base
-                    ctx.fillRect(0, 0, w, h)
-
-                    // age spots from a fixed seed
-                    let s = 24601
-                    const rng = () => {
-                        s = ((s * 1664525) + 1013904223) & 0xffffffff
-                        return (s >>> 0) / 0xffffffff
-                    }
-                    for (let i = 0; i < 30; i++) {
-                        const cx = rng() * w, cy = rng() * h, r = 16 + rng() * 78
-                        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r)
-                        g.addColorStop(0.0, Qt.rgba(0.61, 0.49, 0.26, 0.07 + rng() * 0.07))
-                        g.addColorStop(1.0, Qt.rgba(0.61, 0.49, 0.26, 0.0))
-                        ctx.fillStyle = g
-                        ctx.beginPath()
-                        ctx.ellipse(cx - r, cy - r * 0.78, r * 2, r * 1.56)
-                        ctx.fill()
-                    }
-
-                    // fibres
-                    ctx.lineWidth = 1
-                    for (let i = 0; i < 16; i++) {
-                        const y = rng() * h
-                        ctx.strokeStyle = Qt.rgba(0.55, 0.44, 0.24, 0.05 + rng() * 0.05)
-                        ctx.beginPath()
-                        ctx.moveTo(rng() * w * 0.4, y)
-                        ctx.lineTo(w * (0.5 + rng() * 0.5), y + (rng() - 0.5) * 3)
-                        ctx.stroke()
-                    }
-
-                    // the sheet curls away along both long edges
-                    const curl = 26
-                    const lg = ctx.createLinearGradient(0, 0, curl, 0)
-                    lg.addColorStop(0.0, Qt.rgba(0.40, 0.30, 0.13, 0.34))
-                    lg.addColorStop(1.0, Qt.rgba(0.40, 0.30, 0.13, 0.0))
-                    ctx.fillStyle = lg
-                    ctx.fillRect(0, 0, curl, h)
-
-                    const rg = ctx.createLinearGradient(w - curl, 0, w, 0)
-                    rg.addColorStop(0.0, Qt.rgba(0.40, 0.30, 0.13, 0.0))
-                    rg.addColorStop(1.0, Qt.rgba(0.40, 0.30, 0.13, 0.34))
-                    ctx.fillStyle = rg
-                    ctx.fillRect(w - curl, 0, curl, h)
-
-                    // the shadow the rod casts where the sheet comes out
-                    const sg = ctx.createLinearGradient(0, 0, 0, 30)
-                    sg.addColorStop(0.0, Qt.rgba(0.30, 0.22, 0.10, 0.50))
-                    sg.addColorStop(1.0, Qt.rgba(0.30, 0.22, 0.10, 0.0))
-                    ctx.fillStyle = sg
-                    ctx.fillRect(0, 0, w, 30)
-
-                    ctx.restore()
-
-                    paper.sheetPath(ctx)
-                    ctx.strokeStyle = paper.ink.edge
-                    ctx.lineWidth = 1.2
-                    ctx.stroke()
-                }
-            }
-
-            // ------------------------------------------------------------ rod --
+            MouseArea { anchors.fill: parent; onClicked: filter.forceActiveFocus() }
 
             Item {
-                id: rod
-                height: scroll.rodH
-                anchors.top: parent.top
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.leftMargin: scroll.sideInset - 26
-                anchors.rightMargin: scroll.sideInset - 26
+                id: plate
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: 12
+                width: parent.width - 40
+                height: fetchRow.height + 64
 
-                // grabbing the rod rolls the scroll back up; this always works,
-                // unlike Escape it does not depend on where the focus sits
-                HoverHandler { id: rodHover; cursorShape: Qt.PointingHandCursor }
-                TapHandler { onTapped: SysInfoState.open = false }
-
-                property real glow: rodHover.hovered ? 1.16 : 1.0
-                Behavior on glow { NumberAnimation { duration: 140 } }
-
-                // the turned shaft, lit from above
                 Rectangle {
                     anchors.fill: parent
-                    anchors.leftMargin: 13
-                    anchors.rightMargin: 13
-                    radius: 3
-                    gradient: Gradient {
-                        GradientStop { position: 0.00; color: Qt.darker(Style.colWood, 1.5) }
-                        GradientStop { position: 0.22; color: Qt.lighter(Style.colWoodLight, rod.glow) }
-                        GradientStop { position: 0.52; color: Qt.lighter(Style.colWood, rod.glow) }
-                        GradientStop { position: 1.00; color: Style.colWoodDark }
-                    }
+                    color: "transparent"
+                    border { color: Style.colGold; width: 2 }
                 }
-
-                // the two turned ends, drawn as discs so the shaft reads round
-                Repeater {
-                    model: [0, 1]
-                    delegate: Item {
-                        required property int modelData
-                        width: 30; height: scroll.rodH + 8
-                        x: modelData === 0 ? 0 : rod.width - width
-                        anchors.verticalCenter: parent.verticalCenter
-
-                        Rectangle {
-                            anchors.fill: parent
-                            radius: width / 2
-                            gradient: Gradient {
-                                GradientStop { position: 0.00; color: Qt.lighter(Style.colWoodLight, 1.1) }
-                                GradientStop { position: 0.55; color: Style.colWood }
-                                GradientStop { position: 1.00; color: Style.colWoodDark }
-                            }
-                        }
-                        Rectangle {
-                            anchors.centerIn: parent
-                            width: parent.width * 0.42
-                            height: parent.height * 0.42
-                            radius: width / 2
-                            color: Qt.darker(Style.colWoodDark, 1.25)
-                            opacity: 0.8
-                        }
-                    }
-                }
-
-                // highlight along the top of the shaft
                 Rectangle {
-                    anchors { left: parent.left; right: parent.right; top: parent.top }
-                    anchors.leftMargin: 20
-                    anchors.rightMargin: 20
-                    anchors.topMargin: 4
-                    height: 2
-                    radius: 1
-                    color: Qt.lighter(Style.colWoodLight, 1.35)
-                    opacity: 0.55
+                    anchors { fill: parent; margins: 6 }
+                    color: "transparent"
+                    border { color: Style.colGold; width: 1 }
                 }
-            }
 
-            // -------------------------------------------------------- content --
+                Repeater {
+                    model: 4
+                    delegate: Rectangle {
+                        required property int index
+                        width: 9; height: 9
+                        rotation: 45
+                        color: Style.colGold
+                        x: (index % 2 === 0 ? 0 : plate.width) - width / 2
+                        y: (index < 2 ? 0 : plate.height) - height / 2
+                    }
+                }
 
-            Item {
-                id: content
-                anchors.fill: paper
-                anchors.topMargin: 27
-                anchors.leftMargin: 40
-                anchors.rightMargin: 40
-                anchors.bottomMargin: 18
-
-                // what the sheet would need; paper.height grants it or clamps it
-                implicitHeight: fetchBlock.height + 20 + rule.height + 14
-                                + listHeader.height + 10 + bindColumn.implicitHeight
-
-                // ------------------------------------------------------ fetch --
-
-                Row {
-                    id: fetchBlock
+                Rectangle {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    spacing: 18
-                    height: Math.max(logoText.height, fetchLines.height)
+                    anchors.verticalCenter: parent.top
+                    width: plateTitle.implicitWidth + 24
+                    height: plateTitle.implicitHeight
+                    color: Style.colPaper
 
                     Text {
-                        id: logoText
-                        text: scroll.logoText
-                        font.family: scroll.mono
-                        font.pixelSize: 13
+                        id: plateTitle
+                        anchors.centerIn: parent
+                        text: root.hostName
+                        font { family: Style.fontScript; pixelSize: 30 }
+                        color: Style.colSeal
+                    }
+                }
+
+                Row {
+                    id: fetchRow
+                    anchors.centerIn: parent
+                    anchors.verticalCenterOffset: 4
+                    spacing: 28
+
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: root.logoText
+                        font { family: Style.fontMono; pixelSize: 13 }
                         lineHeight: 1.08
                         color: Style.colInkSoft
                         textFormat: Text.PlainText
                     }
 
                     Column {
-                        id: fetchLines
-                        spacing: 0
+                        anchors.verticalCenter: parent.verticalCenter
 
                         Repeater {
-                            model: scroll.fetchText === "" ? [] : scroll.fetchText.split("\n")
+                            model: root.fetchText === "" ? [] : root.fetchText.split("\n")
 
                             delegate: Text {
                                 required property var modelData
-                                text: scroll.inkLine(modelData)
-                                font.family: scroll.mono
-                                font.pixelSize: 13
+                                text: root.inkLine(modelData)
+                                font { family: Style.fontMono; pixelSize: 13 }
                                 lineHeight: 1.08
                                 textFormat: Text.StyledText
                             }
                         }
                     }
                 }
+            }
 
-                // ----------------------------------------------- the rule line --
-
-                Item {
-                    id: rule
-                    anchors.top: fetchBlock.bottom
-                    anchors.topMargin: 20
-                    width: parent.width
-                    height: 12
-
-                    Rectangle {
-                        anchors.verticalCenter: parent.verticalCenter
-                        anchors.left: parent.left
-                        anchors.right: diamond.left
-                        anchors.rightMargin: 9
-                        height: 1
-                        color: Style.colInkFaint
-                    }
-                    Rectangle {
-                        id: diamond
-                        width: 7; height: 7
-                        rotation: 45
-                        color: Style.colSeal
-                        anchors.centerIn: parent
-                    }
-                    Rectangle {
-                        anchors.verticalCenter: parent.verticalCenter
-                        anchors.left: diamond.right
-                        anchors.leftMargin: 9
-                        anchors.right: parent.right
-                        height: 1
-                        color: Style.colInkFaint
-                    }
-                }
-
-                // ---------------------------------------------------- the list --
+            Item {
+                id: searchRow
+                anchors.top: plate.bottom
+                anchors.topMargin: 26
+                width: parent.width
+                height: 30
 
                 Item {
-                    id: listHeader
-                    anchors.top: rule.bottom
-                    anchors.topMargin: 14
-                    width: parent.width
+                    anchors.centerIn: parent
+                    width: 320
                     height: 26
 
                     Text {
-                        id: listTitle
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: "Tastenkürzel"
-                        font.family: scroll.mono
-                        font.pixelSize: 15
-                        font.bold: true
-                        font.letterSpacing: 2
+                        anchors { left: parent.left; verticalCenter: parent.verticalCenter; verticalCenterOffset: -1 }
+                        text: ""
+                        font { family: Style.fontMono; pixelSize: 12 }
+                        color: filter.text === "" ? Style.colInkFaint : Style.colSeal
+                    }
+
+                    TextInput {
+                        id: filter
+                        anchors { fill: parent; leftMargin: 22; bottomMargin: 3 }
+                        focus: true
+                        clip: true
                         color: Style.colInk
-                    }
+                        font { family: Style.fontSerif; pixelSize: 16; italic: true }
+                        selectByMouse: true
+                        selectionColor: Style.colInkFaint
+                        verticalAlignment: Text.AlignVCenter
+                        onTextChanged: root.query = text
+                        onActiveFocusChanged: if (!activeFocus && root.shown) Qt.callLater(() => filter.forceActiveFocus())
 
-                    Text {
-                        anchors.left: listTitle.right
-                        anchors.leftMargin: 10
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: scroll.visibleCount
-                        font.family: scroll.mono
-                        font.pixelSize: 13
-                        color: Style.colInkFaint
-                    }
-
-                    Item {
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 230
-                        height: 22
-
-                        TextInput {
-                            id: filter
-                            anchors.fill: parent
-                            anchors.bottomMargin: 3
-                            focus: true
-                            color: Style.colInk
-                            font.family: scroll.mono
-                            font.pixelSize: 13
-                            selectByMouse: true
-                            selectionColor: Style.colInkFaint
-                            verticalAlignment: Text.AlignVCenter
-                            onTextChanged: scroll.query = text
-                            Keys.onEscapePressed: {
-                                if (filter.text !== "") filter.text = ""
-                                else SysInfoState.open = false
-                            }
-
-                            Text {
-                                anchors.fill: parent
-                                visible: filter.text === ""
-                                text: "suchen"
-                                font: filter.font
-                                color: Style.colInkFaint
-                                verticalAlignment: Text.AlignVCenter
-                            }
+                        Keys.onEscapePressed: {
+                            if (filter.text !== "") filter.text = ""
+                            else SysInfoState.open = false
+                        }
+                        Keys.onPressed: event => {
+                            const page = listView.height - root.rowH
+                            let dy = 0
+                            if (event.key === Qt.Key_Down)          dy = root.rowH * 2
+                            else if (event.key === Qt.Key_Up)       dy = -root.rowH * 2
+                            else if (event.key === Qt.Key_PageDown) dy = page
+                            else if (event.key === Qt.Key_PageUp)   dy = -page
+                            else return
+                            const maxY = Math.max(0, listView.contentHeight - listView.height)
+                            listView.contentY = Math.max(0, Math.min(maxY, listView.contentY + dy))
+                            event.accepted = true
                         }
 
-                        Rectangle {
-                            anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-                            height: 1
+                        Text {
+                            anchors.fill: parent
+                            visible: filter.text === ""
+                            text: "search the grimoire…"
+                            font: filter.font
                             color: Style.colInkFaint
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                    }
+
+                    Rectangle {
+                        anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                        height: 1
+                        gradient: Gradient {
+                            orientation: Gradient.Horizontal
+                            GradientStop { position: 0.0; color: Qt.rgba(Style.colGold.r, Style.colGold.g, Style.colGold.b, 0) }
+                            GradientStop { position: 0.5; color: Style.colGold }
+                            GradientStop { position: 1.0; color: Qt.rgba(Style.colGold.r, Style.colGold.g, Style.colGold.b, 0) }
                         }
                     }
                 }
 
-                Flickable {
-                    id: listView
-                    anchors.top: listHeader.bottom
-                    anchors.topMargin: 10
-                    anchors.bottom: parent.bottom
-                    width: parent.width
-                    clip: true
-                    contentHeight: bindColumn.height
-                    contentWidth: width
-                    boundsBehavior: Flickable.StopAtBounds
+                Text {
+                    anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                    text: root.visibleCount + (root.visibleCount === 1 ? " spell" : " spells")
+                    font { family: Style.fontSerif; pixelSize: 14; italic: true }
+                    color: Style.colInkFaint
+                }
+            }
 
-                    // the scroll stays loaded between openings, so the list
-                    // would otherwise reopen where it was left
-                    Connections {
-                        target: scroll
-                        function onShownChanged() { if (scroll.shown) listView.contentY = 0 }
-                        function onQueryChanged() { listView.contentY = 0 }
+            Flickable {
+                id: listView
+                anchors { top: searchRow.bottom; topMargin: 22; bottom: parent.bottom }
+                width: parent.width
+                clip: true
+                contentHeight: bindColumn.height
+                contentWidth: width
+                boundsBehavior: Flickable.StopAtBounds
+
+                Connections {
+                    target: root
+                    function onQueryChanged() { listView.contentY = 0 }
+                }
+
+                Column {
+                    id: bindColumn
+                    width: parent.width
+                    spacing: root.groupGap
+
+                    Text {
+                        visible: root.visibleGroups.length === 0
+                        width: parent.width
+                        horizontalAlignment: Text.AlignHCenter
+                        wrapMode: Text.WordWrap
+                        font { family: Style.fontSerif; pixelSize: 16; italic: true }
+                        color: Style.colInkSoft
+                        text: root.query !== ""
+                              ? "No such spell in this book."
+                              : (root.rawBindCount > 0
+                                 ? "Hyprland reports " + root.rawBindCount + " binds, but none carry a description."
+                                 : "No binds from hyprctl.")
                     }
 
-                    Column {
-                        id: bindColumn
-                        width: parent.width
-                        spacing: 12
+                    Repeater {
+                        model: root.visibleGroups
 
-                        // nothing to show is a state worth naming
-                        Text {
-                            visible: scroll.visibleGroups.length === 0
-                            width: parent.width
-                            wrapMode: Text.WordWrap
-                            font.family: scroll.mono
-                            font.pixelSize: 13
-                            color: Style.colInkSoft
-                            text: scroll.query !== ""
-                                  ? "Nichts gefunden."
-                                  : (scroll.rawBindCount > 0
-                                     ? "Hyprland meldet " + scroll.rawBindCount
-                                       + " Binds, aber keine Beschreibungen.\nDie Lua-Binds tragen sie erst nach einem nixos-rebuild switch."
-                                     : "Keine Binds von hyprctl erhalten.")
-                        }
+                        delegate: Column {
+                            id: group
+                            required property var modelData
+                            width: bindColumn.width
+                            spacing: 4
 
-                        Repeater {
-                            model: scroll.visibleGroups
+                            readonly property string title: modelData.mods === "" ? "Without Modifier" : root.titleCase(modelData.mods)
 
-                            delegate: Column {
-                                id: groupBlock
-                                required property var modelData
-                                width: bindColumn.width
-                                spacing: 3
+                            Item {
+                                width: parent.width
+                                height: root.groupHeadH
 
-                                Row {
-                                    spacing: 9
+                                Rectangle {
+                                    id: dropCap
+                                    width: 44; height: 44
+                                    radius: 3
+                                    color: Style.colSeal
 
-                                    Text {
-                                        text: groupBlock.modelData.mods === ""
-                                              ? "ohne Modifier"
-                                              : groupBlock.modelData.mods
-                                        font.family: scroll.mono
-                                        font.pixelSize: 12
-                                        font.bold: true
-                                        font.letterSpacing: 1.5
-                                        color: Style.colSeal
-                                    }
                                     Rectangle {
-                                        width: 1; height: 12
-                                        color: Style.colInkFaint
-                                        anchors.verticalCenter: parent.verticalCenter
-                                    }
-                                    Text {
-                                        text: groupBlock.modelData.rows.length
-                                        font.family: scroll.mono
-                                        font.pixelSize: 12
-                                        color: Style.colInkFaint
-                                        anchors.verticalCenter: parent.verticalCenter
+                                        anchors { fill: parent; margins: 3 }
+                                        color: "transparent"
+                                        border { color: Style.colGold; width: 1 }
+                                        radius: 2
                                     }
                                 }
 
+                                TextMetrics {
+                                    id: letterMetrics
+                                    font: dropLetter.font
+                                    text: dropLetter.text
+                                }
+
+                                Text {
+                                    id: dropLetter
+                                    readonly property rect glyph: letterMetrics.tightBoundingRect
+                                    x: dropCap.x + (dropCap.width - glyph.width) / 2 - glyph.x
+                                    y: dropCap.y + (dropCap.height - glyph.height) / 2 - glyph.y - baselineOffset
+                                    text: group.title.charAt(0)
+                                    font { family: Style.fontScript; pixelSize: 36 }
+                                    color: Style.colPaperLight
+                                }
+
+                                Text {
+                                    id: titleRest
+                                    anchors { left: dropCap.right; leftMargin: 2; baseline: dropLetter.baseline }
+                                    text: group.title.slice(1)
+                                    font { family: Style.fontSerif; pixelSize: 26 }
+                                    color: Style.colInk
+                                }
+
+                                Rectangle {
+                                    anchors { left: titleRest.right; leftMargin: 16; right: parent.right }
+                                    y: dropLetter.y + dropLetter.baselineOffset - 6
+                                    height: 1
+                                    color: Style.colGold
+                                }
+                            }
+
+                            Grid {
+                                id: cells
+                                width: parent.width
+                                flow: Grid.TopToBottom
+                                rows: Math.ceil(group.modelData.rows.length / 2)
+                                columnSpacing: root.colGap
+
                                 Repeater {
-                                    model: groupBlock.modelData.rows
+                                    model: group.modelData.rows
 
                                     delegate: Item {
                                         id: bindRow
                                         required property var modelData
-                                        width: groupBlock.width
-                                        height: 25
-
-                                        Rectangle {
-                                            anchors.fill: parent
-                                            anchors.rightMargin: 4
-                                            radius: 3
-                                            color: rowHover.hovered
-                                                   ? Qt.rgba(0.44, 0.34, 0.16, 0.13)
-                                                   : "transparent"
-                                            Behavior on color { ColorAnimation { duration: 120 } }
-                                        }
+                                        width: (cells.width - root.colGap) / 2
+                                        height: root.rowH
 
                                         HoverHandler { id: rowHover }
 
+                                        Rectangle {
+                                            anchors { fill: parent; leftMargin: -6; rightMargin: -6 }
+                                            radius: 3
+                                            color: Qt.rgba(Style.colPaperDeep.r, Style.colPaperDeep.g, Style.colPaperDeep.b, 0.2)
+                                            opacity: rowHover.hovered ? 1 : 0
+                                            Behavior on opacity { NumberAnimation { duration: 120 } }
+                                        }
+
                                         Item {
-                                            id: capColumn
-                                            anchors.left: parent.left
-                                            anchors.leftMargin: 6
-                                            anchors.verticalCenter: parent.verticalCenter
-                                            height: capRow.height
-                                            width: Math.max(248, capRow.width)
+                                            id: sealSlot
+                                            width: 122
+                                            height: parent.height
 
                                             Row {
-                                                id: capRow
+                                                anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                                                 spacing: 4
 
                                                 Repeater {
                                                     model: bindRow.modelData.keys
-
-                                                    delegate: Rectangle {
-                                                        id: cap
+                                                    delegate: WaxSeal {
                                                         required property var modelData
-                                                        implicitWidth: capText.implicitWidth + 11
-                                                        implicitHeight: 19
-                                                        radius: 3
-                                                        color: Qt.rgba(0.44, 0.34, 0.16, 0.10)
-                                                        border.color: Style.colInkSoft
-                                                        border.width: 1
-
-                                                        Text {
-                                                            id: capText
-                                                            anchors.centerIn: parent
-                                                            text: cap.modelData
-                                                            font.family: scroll.mono
-                                                            font.pixelSize: 12
-                                                            font.bold: true
-                                                            color: Style.colInk
-                                                        }
+                                                        text: modelData
                                                     }
                                                 }
                                             }
                                         }
 
                                         Text {
-                                            anchors.left: capColumn.right
-                                            anchors.leftMargin: 10
-                                            anchors.right: parent.right
-                                            anchors.verticalCenter: parent.verticalCenter
+                                            anchors { left: sealSlot.right; leftMargin: 12; right: parent.right
+                                                      verticalCenter: parent.verticalCenter }
                                             text: bindRow.modelData.desc
-                                            font.family: scroll.mono
-                                            font.pixelSize: 13
+                                            font { family: Style.fontSerif; pixelSize: 16 }
                                             color: Style.colInk
                                             elide: Text.ElideRight
                                         }
@@ -760,6 +646,25 @@ PanelWindow {
                             }
                         }
                     }
+                }
+            }
+
+            Rectangle {
+                anchors { left: listView.left; right: listView.right; top: listView.top }
+                height: 18
+                visible: listView.contentY > 1
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: Style.colPaper }
+                    GradientStop { position: 1.0; color: Qt.rgba(Style.colPaper.r, Style.colPaper.g, Style.colPaper.b, 0) }
+                }
+            }
+            Rectangle {
+                anchors { left: listView.left; right: listView.right; bottom: listView.bottom }
+                height: 28
+                visible: listView.contentY < listView.contentHeight - listView.height - 1
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: Qt.rgba(Style.colPaper.r, Style.colPaper.g, Style.colPaper.b, 0) }
+                    GradientStop { position: 1.0; color: Style.colPaper }
                 }
             }
         }

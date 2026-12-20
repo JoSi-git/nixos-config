@@ -13,7 +13,8 @@ Item {
         height: 28
         x:      -48
         y:      root.barTop - height
-        playing: true
+        playing: stepLoop.running
+        visible: stepLoop.running
         mirror:  root.goingRight
     }
 

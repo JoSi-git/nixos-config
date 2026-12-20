@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import Quickshell.Io
 import "../../.."
 import "../../eastereggs"
+import "../../services"
 
 Item {
     id: root
@@ -12,7 +13,11 @@ Item {
     property string hlVersion:     ""
     property string kernelVersion: ""
     property string nixPkgs:       ""
-    property string uptime:        ""
+    readonly property string uptime: {
+        const t = Math.floor(UptimeTracker.uptimeSeconds / 60)
+        const d = Math.floor(t / 1440), h = Math.floor(t % 1440 / 60), m = t % 60
+        return d > 0 ? d + "d " + h + "h" : h > 0 ? h + "h " + m + "m" : m + "m"
+    }
 
     property int kernelClickCount: 0
 
@@ -51,21 +56,6 @@ Item {
         running: true
         stdout: StdioCollector { onStreamFinished: root.nixPkgs = text.trim() }
     }
-    Process {
-        id: uptimeProcess
-        command: ["bash", "-c",
-            "uptime | grep -oP '[\\d]+:[\\d]+(?= an)' | awk -F: '{print $1\"h \" $2\"m\"}'"]
-        running: true
-        stdout: StdioCollector { onStreamFinished: root.uptime = text.trim() }
-    }
-
-    Timer {
-        interval: 60000
-        running: true
-        repeat: true
-        onTriggered: uptimeProcess.running = true
-    }
-
     GridLayout {
         anchors.fill: parent
         anchors.margins: 10

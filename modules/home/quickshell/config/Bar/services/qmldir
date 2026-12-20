@@ -3,4 +3,5 @@ singleton UptimeTracker 1.0 UptimeTracker.qml
 singleton SysInfoState 1.0 SysInfoState.qml
 singleton PrivacyState 1.0 PrivacyState.qml
 singleton ConnectivityState 1.0 ConnectivityState.qml
+singleton NotifActions 1.0 NotifActions.qml
 NotifPopup 1.0 NotifPopup.qml

@@ -24,16 +24,20 @@ QtObject {
     readonly property color colRivet:       "#5a6e84"
     readonly property color colRivetShadow: "#1a2535"
 
-    // parchment: the system scroll is the one surface that is not basalt
+    readonly property color colPaperLight:  "#f1e4c3"
     readonly property color colPaper:       "#e3d2a8"
     readonly property color colPaperWarm:   "#d8c491"
+    readonly property color colPaperShade:  "#c4a970"
+    readonly property color colPaperDeep:   "#a88a52"
     readonly property color colPaperEdge:   "#b49a63"
-    readonly property color colStain:       "#9c7c43"
     readonly property color colInk:         "#33281a"
     readonly property color colInkSoft:     "#6d5938"
     readonly property color colInkFaint:    "#9b8559"
-    readonly property color colSeal:        "#8f2f22"
-    readonly property color colWood:        "#6b4a2a"
-    readonly property color colWoodLight:   "#8d6436"
-    readonly property color colWoodDark:    "#3f2a17"
+    readonly property color colSeal:        "#8f2a1e"
+    readonly property color colGold:        "#b8902f"
+    readonly property var   colInkDots:     ["#8f2a1e", "#6b6a2a", "#7a5a1f", "#4a5f46", "#3f5668", "#5c4566", "#45625e", "#6d5938"]
+
+    readonly property string fontMono:   "JetBrainsMono Nerd Font"
+    readonly property string fontSerif:  "TeX Gyre Pagella"
+    readonly property string fontScript: "TeX Gyre Chorus"
 }

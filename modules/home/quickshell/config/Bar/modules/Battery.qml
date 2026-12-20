@@ -4,6 +4,8 @@ import "../components"
 import "../.."
 
 HexPanel {
+    visible: !!UPower.displayDevice && UPower.displayDevice.isPresent
+
     Row {
         id: batteryModule
         spacing: 0

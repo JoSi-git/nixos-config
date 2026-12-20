@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.Mpris
+import Quickshell.Widgets
 import "../../components"
 import "../../.."
 
@@ -74,18 +75,16 @@ Item {
             Layout.fillWidth: true
             spacing: 10
 
-            Rectangle {
+            ClippingRectangle {
                 width: 44; height: 44
-                radius: 6
+                radius: 3
                 color: Style.colBg03
                 border.color: Style.colBorder02
                 border.width: 1
-                clip: true
 
                 Rectangle {
                     anchors.fill: parent
                     color: Style.colBg03
-                    radius: 6
                     visible: !root.hasArt || artImage.status !== Image.Ready
 
                     Text {
