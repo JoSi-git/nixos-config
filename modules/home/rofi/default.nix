@@ -1,23 +1,28 @@
-{ config, pkgs, ... }:
+{ pkgs, config, ... }:
 {
-  home.packages = with pkgs; [ rofi ];
-  xdg.configFile."rofi/config.rasi".source = ./config.rasi;
-  xdg.configFile."rofi/theme.rasi".source = ./theme.rasi;
+  home.packages = [ pkgs.rofi ];
 
-  # Hide helper/settings entries from Rofi
-  xdg.desktopEntries = let
-    hide = {
-      type = "Application";
-      name = ""; 
-      noDisplay = true;
+  xdg = {
+    configFile = {
+      "rofi/config.rasi".text = builtins.replaceStrings [ "@HOME@" ] [ config.home.homeDirectory ] (builtins.readFile ./config.rasi);
+      "rofi/theme.rasi".source = ./theme.rasi;
     };
-  in {
-    micro = hide;
-    nsnake = hide;
-    qt5ct = hide;
-    qt6ct = hide;
-    rofi = hide;
-    rofi-theme-selector = hide;
-    xterm = hide;
+
+    # Hide helper/settings entries from Rofi
+    desktopEntries = let
+      hide = {
+        type = "Application";
+        name = "";
+        noDisplay = true;
+      };
+    in {
+      micro = hide;
+      nsnake = hide;
+      qt5ct = hide;
+      qt6ct = hide;
+      rofi = hide;
+      rofi-theme-selector = hide;
+      xterm = hide;
+    };
   };
 }

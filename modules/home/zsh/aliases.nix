@@ -1,4 +1,4 @@
-{ config, pkgs, host, ... }:
+_:
 {
   programs.zsh = {
     shellAliases = {
@@ -14,14 +14,14 @@
       open = "xdg-open";
       space = "ncdu";
 
-      l = "eza --icons  -a --group-directories-first -1"; # EZA_ICON_SPACING=2
+      l = "eza --icons  -a --group-directories-first -1";
       ll = "eza --icons  -a --group-directories-first -1 --no-user --long";
 
       # Nixos
       cdnix = "cd ~/nixos-config";
       nix-switch = "sudo nixos-rebuild switch --flake ~/nixos-config#${"\$"}{HOST}";
-      nix-update = "(cd ~/nixos-config && nix flake update)";
-      nix-clean = "sudo nix-collect-garbage -d; sudo nix-store --gc";
+      nix-update = "nix flake update --flake ~/nixos-config";
+      nix-clean = "nh clean all --keep 5 --keep-since 7d";
       nix-search = "nix search nixpkgs";
       nix-test = "sudo nixos-rebuild test --flake ~/nixos-config#${"\$"}{HOST}";
 
@@ -31,7 +31,3 @@
     };
   };
 }
-
-
-
-

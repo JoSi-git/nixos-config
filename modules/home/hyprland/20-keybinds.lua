@@ -1,8 +1,8 @@
 local mod = "SUPER"
 
--- Descriptions are what `hyprctl binds -j` reports back, so they feed both the
--- system window in quickshell and show-keybinds. Binds that share a modifier
--- set and a description are shown as one entry there.
+-- Descriptions are what `hyprctl binds -j` reports back, so they feed the
+-- system window in quickshell. Binds that share a modifier set and a
+-- description are shown as one entry there.
 
 ----------------------------------------------------------------- launchers --
 
@@ -12,15 +12,10 @@ hl.bind(mod .. " + B", hl.dsp.exec_cmd("firefox"), { desc = "Firefox" })
 hl.bind(mod .. " + T", hl.dsp.exec_cmd("kitty"), { desc = "Terminal" })
 hl.bind(mod .. " + E", hl.dsp.exec_cmd("nemo"), { desc = "File manager" })
 hl.bind(mod .. " + D", hl.dsp.exec_cmd("rofi -show drun || pkill rofi"), { desc = "App launcher" })
-hl.bind(mod .. " + SHIFT + D", hl.dsp.exec_cmd("webcord --enable-features=UseOzonePlatform --ozone-platform=wayland"),
-    { desc = "Webcord" })
 hl.bind(mod .. " + L", hl.dsp.exec_cmd("hyprlock"), { desc = "Lock screen" })
-hl.bind(mod .. " + SHIFT + Escape", hl.dsp.exec_cmd("power-menu"), { desc = "Power menu" })
 hl.bind(mod .. " + C", hl.dsp.exec_cmd("hyprpicker -a"), { desc = "Pick color" })
 hl.bind(mod .. " + W", hl.dsp.exec_cmd("wallpaper-picker"), { desc = "Wallpaper picker" })
-hl.bind(mod .. " + SHIFT + B", hl.dsp.exec_cmd("toggle_waybar"), { desc = "Toggle bar" })
-hl.bind(mod .. " + Space", hl.dsp.exec_cmd("toggle_float"), { desc = "Toggle floating" })
-hl.bind(mod .. " + equal", hl.dsp.exec_cmd("woomer"), { desc = "Zoom" })
+hl.bind(mod .. " + Space", hl.dsp.exec_cmd("toggle-float"), { desc = "Toggle floating" })
 hl.bind(mod .. " + SHIFT + R", hl.dsp.exec_cmd("hyprctl reload && sleep 0.5 && waypaper --restore"),
     { desc = "Reload Hyprland" })
 hl.bind(mod .. " + V", hl.dsp.exec_cmd(
@@ -29,7 +24,6 @@ hl.bind(mod .. " + V", hl.dsp.exec_cmd(
 
 hl.bind("ALT + E", hl.dsp.exec_cmd("[float; size 1111 700] nemo"), { desc = "File manager (floating)" })
 hl.bind(mod .. " + SHIFT + W", hl.dsp.exec_cmd("[float; size 925 615] waypaper"), { desc = "Waypaper" })
-hl.bind(mod .. " + SHIFT + S", hl.dsp.exec_cmd("[workspace 5 silent] SoundWireServer"), { desc = "SoundWire server" })
 hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd("[workspace 9] missioncenter"), { desc = "Mission Center" })
 
 hl.bind("Print", hl.dsp.exec_cmd("quickshell -c ~/.config/quickshell/HyprQuickShot -n"), { desc = "Screenshot" })
@@ -56,7 +50,6 @@ local directions = {
 
 for _, d in ipairs(directions) do
     for _, key in ipairs(d.keys) do
-        -- raise instead of moving focus, since focus follows the mouse
         hl.bind(mod .. " + " .. key, hl.dsp.window.alter_zorder({ mode = "top" }),
             { desc = "Raise window" })
 

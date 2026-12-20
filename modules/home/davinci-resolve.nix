@@ -19,7 +19,8 @@ let
     # System qt5ct/kvantum plugins don't match Resolve's bundled Qt and
     # break keyboard input in text fields
     unset QT_PLUGIN_PATH QT_QPA_PLATFORMTHEME QT_STYLE_OVERRIDE QT_IM_MODULE
-    export XKB_DEFAULT_LAYOUT=ch
+    export XKB_DEFAULT_LAYOUT=${osConfig.my.keyboard.layout}
+    export XKB_DEFAULT_VARIANT=${osConfig.my.keyboard.variant}
     exec ${resolve}/bin/${resolve.meta.mainProgram} "$@"
   '');
 

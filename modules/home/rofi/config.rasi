@@ -39,7 +39,7 @@ mainbox {
 imagebox {
     padding:                     20px;
     background-color:            transparent;
-    background-image:            url("/home/josi/nixos-config/modules/home/rofi/klugheim_taron.jpg", height);
+    background-image:            url("@HOME@/nixos-config/modules/home/rofi/klugheim_taron.jpg", height);
     orientation:                 vertical;
     children:                    [ "inputbar", "dummy", "mode-switcher" ];
 }

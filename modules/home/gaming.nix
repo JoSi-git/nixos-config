@@ -1,4 +1,4 @@
-{ pkgs, config, inputs, ... }:
+{ pkgs, ... }:
 {
   home.packages = with pkgs; [
     ## Utils
@@ -10,7 +10,7 @@
     heroic
     prismlauncher
 
-    ## Libaries
+    ## Libraries
     sdl3
   ];
 

@@ -1,4 +1,4 @@
-{ config, lib, pkgs, ... }:
+{ config, lib, pkgs, osConfig, ... }:
 let
   # wl-clip-persist takes clipboard ownership, xfreerdp syncs that back to
   # windows and breaks rich copy (tables) there, so pause it during rdp
@@ -22,7 +22,9 @@ let
     "hyprlock || loginctl terminate-session \"$XDG_SESSION_ID\""
     "swayosd-server &"
     "hypridle &"
-    "battery_check &"
+  ]
+  ++ lib.optional (osConfig.my.role == "laptop") "battery-check &"
+  ++ [
     "${clipPersist} &"
     "wl-paste --watch cliphist store &"
     "quickshell"
@@ -52,4 +54,9 @@ in
       end)
     '';
   };
+
+  xdg.configFile."autostart/blueman.desktop".text = ''
+    [Desktop Entry]
+    Hidden=true
+  '';
 }

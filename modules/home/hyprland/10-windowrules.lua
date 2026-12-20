@@ -1,13 +1,9 @@
 ------------------------------------------------------------------- floating --
 
 local float_by_class = {
-    "^(Viewnior)$",
     "^(imv)$",
-    "^(Audacious)$",
     "^(org.gnome.Calculator)$",
     "^(org.gnome.FileRoller)$",
-    "^(SoundWireServer)$",
-    "^(.sameboy-wrapped)$",
 
     -- dialogs and temporary windows
     "^(file_progress)$",
@@ -73,7 +69,7 @@ for _, title in ipairs(opaque_by_title) do
     hl.window_rule({ match = { title = title }, opacity = "1.0 override" })
 end
 
-local opaque_by_class = { "^(Aseprite)$", "^(Unity)$", "^(zen)$", "^(evince)$" }
+local opaque_by_class = { "^(org.gnome.Evince)$" }
 for _, class in ipairs(opaque_by_class) do
     hl.window_rule({ match = { class = class }, opacity = "1.0 override" })
 end
@@ -110,17 +106,6 @@ hl.window_rule({
     suppress_event   = "maximize fullscreen activate activatefocus",
     fullscreen       = true,
     no_initial_focus = true,
-})
-
------------------------------------------------------- xwayland video bridge --
-
-hl.window_rule({
-    match            = { class = "^(xwaylandvideobridge)$" },
-    opacity          = "0.0 override",
-    no_anim          = true,
-    no_initial_focus = true,
-    no_blur          = true,
-    max_size         = "1 1",
 })
 
 ----------------------------------------------------------------- force_rgbx --

@@ -1,12 +1,16 @@
-{ ... }:
+_:
 {
   imports = [
     ./features
     ./hardware
     ./bootloader.nix
+    ./display.nix
+    ./keyboard.nix
     ./network.nix
     ./nh.nix
-    ./program.nix
+    ./optimization.nix
+    ./programs.nix
+    ./refind.nix
     ./role.nix
     ./security.nix
     ./services.nix

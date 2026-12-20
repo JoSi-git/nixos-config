@@ -1,9 +1,4 @@
-{ ... }:
-
-# Vesktop: Discord client with Vencord built in.
-# Replaces the official discord package (1.0.171 broke on NixOS: the legacy
-# module loader was removed, so discord_desktop_core could not be found).
-# Colors come from stylix (targets.vesktop, auto-enabled).
+_:
 {
   programs.vesktop = {
     enable = true;

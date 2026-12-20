@@ -1,5 +1,4 @@
-{ pkgs, osConfig, lib, ... }:
-
+{ osConfig, lib, ... }:
 {
   programs.kitty = {
     enable = true;
@@ -67,4 +66,3 @@
     };
   };
 }
-

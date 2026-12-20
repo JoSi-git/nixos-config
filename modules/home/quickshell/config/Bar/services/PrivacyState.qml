@@ -13,7 +13,7 @@ QtObject {
 
     property Process _probe: Process {
         running: true
-        command: ["bash", "-c", "~/nixos-config/modules/home/scripts/privacy_dots.sh"]
+        command: ["privacy-dots"]
         stdout: StdioCollector {
             onStreamFinished: {
                 try {

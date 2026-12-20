@@ -1,8 +1,6 @@
 { pkgs, ... }:
-
 {
   home.packages = with pkgs; [
-
     ## CLI Utilities
     bat                   # cat clone with syntax highlighting and Git integration
     claude-code           # anthropics cli coding agent
@@ -11,14 +9,16 @@
     fd                    # simple, fast and user-friendly alternative to find
     ffmpeg                # audio/video processing tool
     file                  # determine file type
-    fzf                   # fuzy finder
+    fzf                   # fuzzy finder
     antigravity-cli       # google antigravity cli (replaces gemini-cli)
+    delta                 # syntax-highlighting pager for diffs
+    dnsutils              # dns tools (dig)
     git                   # version control system
     gtrash                # CLI trash utility (safer rm)
     imv                   # Command line media image viewer
     iwgtk                 # Lightweight, graphical wifi management utility for Linux
     micro                 # nano replacement
-    mpv                   # Command line media player 
+    mpv                   # Command line media player
     jq                    # json tool
     lazygit               # git tool
     man-pages             # additional manual pages
@@ -28,6 +28,7 @@
     nmap                  # network scanner
     openssl               # cryptographic toolkit
     procs                 # modern replacement for ps
+    python3               # python interpreter
     ripgrep               # recursively search directories for a regex pattern
     shfmt                 # shell script formatter
     shellcheck            # shell script static analysis tool
@@ -48,12 +49,9 @@
     yt-dlp-light          # command-line video downloader
 
     ## Fun Tools & Terminal Games
-#    cbonsai               # grow a bonsai tree in your terminal
-    cava                  # audio visualizer
     cmatrix               # Matrix-style terminal screensaver
     cowsay                # configurable talking cow (and other creatures)
     fortune               # display a random epigram
-    # moon-buggy            # drive a buggy across the moon's surface
     ninvaders             # Space Invaders clone for the terminal
     nsnake                # classic snake game
     nudoku                # Sudoku game for the terminal
@@ -61,22 +59,21 @@
     sl                    # steam locomotive runs across your terminal when you type 'sl' instead of 'ls'
     tty-clock             # digital clock for the terminal
     ttyper                # typing speed test in the terminal
-    
+
     # Lazy Tools
     lazydocker
-    
+
     ## GUI Applications
-    # audacity              # audio software
     blender               # 3D creation suite
-    drawio                # digramm softwarer
+    drawio                # diagram software
     ferdium               # All your services in one place
     github-desktop        # graphical git client for github
-    gnome-calculator      # calculator applicationk management utility
-    onlyoffice-desktopeditors #
+    gnome-calculator      # calculator
+    onlyoffice-desktopeditors # office suite
     mission-center        # system resource monitor
-    obsidian              # note-tyaking and knowledge management app
+    obsidian              # note-taking and knowledge management app
     openconnect           # sslvpn client
-    paleta                # color pallate generator
+    paleta                # color palette generator
     pavucontrol           # PulseAudio volume control GUI
     pitivi                # video editor
     remmina               # remote client
@@ -84,7 +81,6 @@
     thunderbird           # e-mail client
     vscodium              # IDE
     vlc                   # media player
-    # discord -> modules/home/vesktop.nix
     zenity                # gtk based message windows
   ];
 }

@@ -1,5 +1,4 @@
-{ pkgs, lib, ... }:
-with lib;
+{ lib, ... }:
 let
   defaultApps = {
     browser  = [ "firefox.desktop" ];
@@ -126,21 +125,21 @@ let
     discord = [ "x-scheme-handler/discord" ];
   };
 
-  associations =
-    with lists;
-    listToAttrs (
-      flatten (
-        mapAttrsToList (
-          key: map (type: attrsets.nameValuePair type defaultApps."${key}")
-        ) mimeMap
-      )
-    );
+  associations = lib.listToAttrs (
+    lib.concatLists (
+      lib.mapAttrsToList (key: map (type: lib.nameValuePair type defaultApps.${key})) mimeMap
+    )
+  );
 in
 {
-  xdg.configFile."mimeapps.list".force = true;
-  xdg.mimeApps.enable = true;
-  xdg.mimeApps.associations.added = associations;
-  xdg.mimeApps.defaultApplications = associations;
+  xdg = {
+    configFile."mimeapps.list".force = true;
+    mimeApps = {
+      enable = true;
+      associations.added = associations;
+      defaultApplications = associations;
+    };
+  };
 
   home.sessionVariables = {
     # prevent wine from creating file associations

@@ -1,19 +1,12 @@
-{ lib, ... }:
+{ lib, osConfig, ... }:
 {
   wayland.windowManager.hyprland.settings = {
-    env = [
-      { _args = [ "HYPRCURSOR_THEME" "Nordzy-hyprcursors" ]; }
-      { _args = [ "HYPRCURSOR_SIZE" "22" ]; }
-      { _args = [ "XCURSOR_THEME" "Nordzy-cursors" ]; }
-      { _args = [ "XCURSOR_SIZE" "22" ]; }
-    ];
-
     # Colour keys keep the dotted spelling stylix uses, so the mkForce
     # overrides below land on the same option instead of adding a second key.
     config = {
       input = {
-        kb_layout = "ch";
-        kb_options = "grp:alt_caps_toggle";
+        kb_layout = osConfig.my.keyboard.layout;
+        kb_variant = osConfig.my.keyboard.variant;
         numlock_by_default = true;
         repeat_delay = 300;
         follow_mouse = 0;
@@ -33,8 +26,6 @@
         allow_tearing = true;
         "col.active_border" = lib.mkForce "rgb(E2E4E3)";
         "col.inactive_border" = lib.mkForce "0x00000000";
-        # border_part_of_window = false;
-        # no_border_on_floating = false;
       };
 
       binds = {
@@ -74,9 +65,6 @@
 
       decoration = {
         rounding = 5;
-        # active_opacity = 0.90;
-        # inactive_opacity = 0.90;
-        # fullscreen_opacity = 1.0;
 
         blur = {
           enabled = true;

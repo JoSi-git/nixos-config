@@ -1,4 +1,4 @@
-{ config, pkgs, host, ... }:
+_:
 {
   programs.zsh = {
     initContent = ''
@@ -7,7 +7,7 @@
 
       WORDCHARS='~!#$%^&*(){}[]<>?.+;-'
 
-      ""{back,for}ward-word() WORDCHARS=$MOTION_WORDCHARS zle .$WIDGET
+      ""{back,for}ward-word() WORDCHARS=''' zle .$WIDGET
       zle -N backward-word
       zle -N forward-word
 
@@ -67,7 +67,7 @@
       bindkey '\ew' kill-region                             # [Esc-w] - Kill from the cursor to the mark
       bindkey -s '\el' 'ls\n'                               # [Esc-l] - run command: ls
       bindkey ' ' magic-space                               # [Space] - don't do history expansion
-            
+
       # Edit the current command line in $EDITOR
       autoload -U edit-command-line
       zle -N edit-command-line
@@ -76,24 +76,16 @@
       # file rename magick
       bindkey "^[m" copy-prev-shell-word
 
-      # This will be our new default `ctrl+w` command
+      # [Ctrl-W] - delete word, stopping at : / . -
       my-backward-delete-word() {
-          # Copy the global WORDCHARS variable to a local variable. That way any
-          # modifications are scoped to this function only
           local WORDCHARS=$WORDCHARS
-          # Use bash string manipulation to remove `:` so our delete will stop at it
           WORDCHARS="''${WORDCHARS//:}"
-          # Use bash string manipulation to remove `/` so our delete will stop at it
           WORDCHARS="''${WORDCHARS//\/}"
-          # Use bash string manipulation to remove `.` so our delete will stop at it
           WORDCHARS="''${WORDCHARS//.}"
           WORDCHARS="''${WORDCHARS//-}"
-          # zle <widget-name> will run an existing widget.
           zle backward-delete-word
       }
-      # `zle -N` will create a new widget that we can use on the command line
       zle -N my-backward-delete-word
-      # bind this new widget to `ctrl+w`
       bindkey '^W' my-backward-delete-word
     '';
   };

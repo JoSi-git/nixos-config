@@ -55,8 +55,8 @@ Item {
     property int selectedDay:        -1
 
     readonly property var monthNames: [
-        "JANUAR","FEBRUAR","MÄRZ","APRIL","MAI","JUNI",
-        "JULI","AUGUST","SEPTEMBER","OKTOBER","NOVEMBER","DEZEMBER"
+        "JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE",
+        "JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"
     ]
 
     readonly property var calCells:       buildCells()
@@ -137,7 +137,7 @@ Item {
             Layout.topMargin: 6
             spacing: 4
             Repeater {
-                model: ["Mo","Di","Mi","Do","Fr","Sa","So"]
+                model: ["Mo","Tu","We","Th","Fr","Sa","Su"]
                 Text {
                     Layout.fillWidth: true
                     text: modelData

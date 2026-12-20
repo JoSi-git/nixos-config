@@ -42,7 +42,7 @@ HexPanel {
             color: Style.colWhite
             font.pixelSize: 18
             font.bold: true
-            text: clockModuleContainer.currentTime.toLocaleTimeString(Qt.locale("de_DE"), "HH:mm:ss")
+            text: clockModuleContainer.currentTime.toLocaleTimeString(Qt.locale("en_US"), "HH:mm:ss")
         }
 
         RollingText {
@@ -54,7 +54,7 @@ HexPanel {
             color: Style.colWhite
             font.pixelSize: 18
             font.bold: true
-            text: clockModuleContainer.currentTime.toLocaleDateString(Qt.locale("de_DE"), "dd.MM.yyyy")
+            text: clockModuleContainer.currentTime.toLocaleDateString(Qt.locale("en_US"), "dd.MM.yyyy")
         }
     }
 }

@@ -5,10 +5,7 @@
   config = lib.mkIf config.my.printing.enable {
     services.printing = {
       enable = true;
-      drivers = with pkgs; [
-        hplip
-        cups-filters
-      ];
+      drivers = [ pkgs.hplipWithPlugin ];
     };
 
     users.users.${username}.extraGroups = [ "lp" ];

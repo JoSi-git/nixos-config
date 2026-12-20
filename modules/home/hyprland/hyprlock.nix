@@ -1,14 +1,13 @@
 { pkgs, osConfig, ... }:
 let
-  monitor = if osConfig.my.role == "laptop" then "eDP-1" else "";
-  text = "rgb(226, 228, 227)";
+  monitor = osConfig.my.display.primary;
 in
 {
   home.packages = [
     pkgs.hyprlock
     pkgs.inter
   ];
-  
+
   xdg.configFile."hypr/hyprlock.conf".text = ''
   # BACKGROUND
   background {
@@ -20,21 +19,21 @@ in
     vibrancy = 0.1696
     vibrancy_darkness = 0.0
   }
-  
+
   # GENERAL
   general {
     no_fade_in = false
     grace = 0
     disable_loading_bar = false
   }
-  
+
   # Hour-Time
   label {
     monitor = ${monitor}
     text = cmd[update:1000] echo -e "$(date +"%H")"
     color = rgba(255, 185, 0, .6)
     font_size = 190
-    font_family = alfaslabone 
+    font_family = alfaslabone
     position = 0, 300
     halign = center
     valign = center
@@ -55,7 +54,7 @@ in
   # Day-Date-Month
   label {
     monitor = ${monitor}
-    text = cmd[update:1000] echo "<span color='##ffffff99'>$(date '+%A, ')</span><span color='##ffb90099'>$(date '+%d %B')</span>"
+    text = cmd[update:1000] echo "<span color='##ffffff99'>$(LC_TIME=en_US.UTF-8 date '+%A, ')</span><span color='##ffb90099'>$(LC_TIME=en_US.UTF-8 date '+%d %B')</span>"
     font_size = 25
     font_family = Inter
     position = 0, -80
@@ -69,16 +68,13 @@ in
     text =   $USER
     color = rgba(216, 222, 233, 0.80)
     outline_thickness = 2
-    dots_size = 0.2 # Scale of input-field height, 0.2 - 0.8
-    dots_spacing = 0.2 # Scale of dots' absolute size, 0.0 - 1.0
-    dots_center = true
     font_size = 20
     font_family = JetBrains Mono Nerd
     position = 0, -300
     halign = center
     valign = center
   }
-  
+
   # INPUT FIELD
   input-field {
     monitor = ${monitor}
@@ -103,7 +99,7 @@ in
   # CURRENT SONG
   label {
     monitor = ${monitor}
-    text = cmd[update:1000] echo "$(~/nixos-config/modules/home/scripts/songdetail.sh)" 
+    text = cmd[update:1000] songdetail
     color = rgba(255, 255, 255, 0.7)
     font_size = 18
     font_family = Inter Bold

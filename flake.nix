@@ -13,19 +13,14 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    
-    quickshell = {
-      url = "git+https://git.outfoxxed.me/quickshell/quickshell";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    
+
     lanzaboote = {
       url = "github:nix-community/lanzaboote/v1.2.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
     nix-flatpak.url = "github:gmodena/nix-flatpak";
-    
+
     spicetify-nix = {
       url = "github:Gerg-L/spicetify-nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -36,12 +31,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
-  
-outputs = { nixpkgs, ... }@inputs:
+
+  outputs = { nixpkgs, ... }@inputs:
     let
       username = "josi";
       platform = "x86_64-linux";
-      
+
       nixpkgsSettings = {
         nixpkgs.hostPlatform = platform;
         nixpkgs.config = {
@@ -52,7 +47,7 @@ outputs = { nixpkgs, ... }@inputs:
           };
         };
       };
-      
+
       sharedModules = [
         inputs.home-manager.nixosModules.home-manager
         {

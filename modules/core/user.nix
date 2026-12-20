@@ -1,19 +1,21 @@
-{ pkgs, inputs, username, host, ... }:
+{ pkgs, inputs, username, ... }:
 {
   home-manager = {
-    extraSpecialArgs = { inherit inputs username host; };
+    extraSpecialArgs = { inherit inputs username; };
     users.${username} = {
-      imports = [ ./../home ];
-      home.username = "${username}";
-      home.homeDirectory = "/home/${username}";
-      home.stateVersion = "24.05";
+      imports = [ ../home ];
+      home = {
+        inherit username;
+        homeDirectory = "/home/${username}";
+        stateVersion = "24.05";
+      };
       programs.home-manager.enable = true;
     };
   };
 
   users.users.${username} = {
     isNormalUser = true;
-    description = "${username}";
+    description = username;
     extraGroups = [
       "networkmanager"
       "wheel"
@@ -22,5 +24,5 @@
     ];
     shell = pkgs.zsh;
   };
-  nix.settings.allowed-users = [ "${username}" ];
+  nix.settings.allowed-users = [ username ];
 }

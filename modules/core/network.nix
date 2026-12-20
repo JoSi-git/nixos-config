@@ -1,7 +1,7 @@
 { host, ... }:
 {
   networking = {
-    hostName = "${host}";
+    hostName = host;
     networkmanager = {
       enable = true;
       wifi.backend = "iwd";
@@ -24,7 +24,7 @@
       "9.9.9.9#dns.quad9.net"
       "1.1.1.1#one.one.one.one"
     ];
-    
+
     firewall.enable = true;
   };
 

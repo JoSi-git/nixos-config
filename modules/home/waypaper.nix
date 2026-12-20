@@ -1,6 +1,6 @@
 { pkgs, ... }:
 {
-  home.packages = (with pkgs; [ waypaper ]);
+  home.packages = [ pkgs.waypaper ];
 
   services.awww.enable = true;
 

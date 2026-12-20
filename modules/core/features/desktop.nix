@@ -6,13 +6,12 @@
     services = {
       xserver = {
         enable = true;
-        xkb.layout = "ch";
-        xkb.variant = "de";
+        displayManager.lightdm.enable = true;
       };
 
       displayManager.autoLogin = {
         enable = true;
-        user = "${username}";
+        user = username;
       };
 
       libinput.enable = true;
@@ -34,6 +33,8 @@
       };
 
       udev.packages = [ pkgs.headsetcontrol ];
+
+      blueman.enable = true;
     };
 
     hardware.alsa.enablePersistence = true;
@@ -61,9 +62,6 @@
       extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
     };
 
-    environment.systemPackages = with pkgs; [
-      pavucontrol
-      headsetcontrol
-    ];
+    environment.systemPackages = [ pkgs.headsetcontrol ];
   };
 }

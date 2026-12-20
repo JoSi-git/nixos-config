@@ -16,7 +16,6 @@
     acpi
     brightnessctl
     powertop
-    python3
     config.boot.kernelPackages.cpupower
     cpupower-gui
   ];

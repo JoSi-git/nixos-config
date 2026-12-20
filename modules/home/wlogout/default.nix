@@ -1,10 +1,6 @@
-{ config, pkgs, ... }:
-
+{ config, ... }:
 let
-  customStyle = builtins.replaceStrings 
-    ["@HOME@"] 
-    ["${config.home.homeDirectory}"] 
-    (builtins.readFile ./style.css);
+  customStyle = builtins.replaceStrings [ "@HOME@" ] [ config.home.homeDirectory ] (builtins.readFile ./style.css);
 in
 {
   programs.wlogout = {

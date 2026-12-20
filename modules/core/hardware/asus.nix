@@ -15,7 +15,7 @@
 
     environment.systemPackages = [ pkgs.asusctl ];
 
-    systemd.services.setKbdLight = {
+    systemd.services.asus-kbd-light = {
       description = "Set Keyboard Backlight to Static White using asusctl aura";
       after = [ "multi-user.target" "asusd.service" ];
       wantedBy = [ "multi-user.target" ];

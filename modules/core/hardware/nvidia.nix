@@ -12,10 +12,6 @@ in
   config = lib.mkMerge [
     (lib.mkIf (cfg.mode != "none") {
       services.xserver.videoDrivers = [ "nvidia" ];
-      boot.kernelParams = [
-        "nvidia-drm.modeset=1"
-        "nvidia.NVreg_PreserveVideoMemoryAllocations=1"
-      ];
       boot.blacklistedKernelModules = [ "nouveau" ];
       environment.variables = {
         NVD_BACKEND = "direct";
@@ -29,7 +25,6 @@ in
           nvidiaSettings = true;
           powerManagement.enable = true;
           modesetting.enable = true;
-          moduleParams.nvidia-drm.fbdev = lib.mkForce 0;
           package = config.boot.kernelPackages.nvidiaPackages.stable;
         };
 
@@ -38,13 +33,7 @@ in
           enable32Bit = true;
           extraPackages = with pkgs; [
             nvidia-vaapi-driver
-            libva-vdpau-driver
-            libvdpau-va-gl
-            mesa
             egl-wayland
-            vulkan-loader
-            vulkan-validation-layers
-            libva
           ];
         };
       };
@@ -63,8 +52,6 @@ in
         __GLX_VENDOR_LIBRARY_NAME = "nvidia";
       };
 
-      hardware.graphics.package = config.hardware.nvidia.package;
-
       boot.kernelParams = [
         "nvidia.NVreg_RegistryDwords=PowerMizerEnable=0x1;PerfLevelSrc=0x2222;PowerMizerLevel=0x3;PowerMizerDefault=0x3;PowerMizerDefaultAC=0x3"
       ];
@@ -74,8 +61,13 @@ in
       # Panel hangs off the iGPU: KMS from stage 1 so Plymouth and Hyprland see eDP right away
       hardware.amdgpu.initrd.enable = true;
 
+      # Load the dGPU in stage 1 too. Loaded late, the MST outputs (DP-2/DP-3)
+      # sometimes come up "connected" with no modes and Hyprland aborts in
+      # IFramebuffer::alloc.
+      boot.initrd.kernelModules = [ "nvidia" "nvidia_modeset" "nvidia_uvm" "nvidia_drm" ];
+
       # Must match the compositor's render node: Hyprland runs on the iGPU, so
-      # Chromium gets renderD129 (AMD). "nvidia" decodes on the dGPU instead and
+      # Chromium decodes on the AMD render node. "nvidia" decodes on the dGPU instead and
       # the cross-GPU import fails -- Discord streams stay black.
       environment.variables.LIBVA_DRIVER_NAME = "radeonsi";
 

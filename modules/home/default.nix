@@ -2,9 +2,9 @@
 {
   imports = [
     inputs.stylix.homeModules.default
-    ./browser.nix                  # configuration for all browsers
+    ./browser.nix                  # browsers
     ./davinci-resolve.nix          # video editor (prime offload on hybrid nvidia)
-    ./fastfetch                    # fastfetch configuration
+    ./fastfetch                    # system info
     ./gaming.nix                   # packages related to gaming
     ./gnome.nix                    # gnome apps
     ./gtk.nix                      # gtk theme
@@ -16,13 +16,13 @@
     ./rofi                         # launcher
     ./scripts                      # personal scripts
     ./spicetify.nix                # custom spotify client
-    ./stylix.nix                   # nixos alternative to classic gtk theming
+    ./stylix.nix                   # system-wide theming
     ./swayosd                      # volume and brightness osd
     ./vesktop.nix                  # discord client (vencord)
     ./waypaper.nix                 # GUI wallpaper picker
     ./winboat.nix                  # run windows apps on linux
     ./wlogout                      # logout menu
-    ./xdg-mimes.nix                # xdg config
+    ./xdg-mimes.nix                # default applications
     ./zsh                          # shell
   ];
 }

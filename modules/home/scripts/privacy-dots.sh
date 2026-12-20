@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# dependencies: pipewire (pw-dump), v4l2loopback-dkms, jq, dbus-send (dbus)
+# dependencies: pipewire (pw-dump), jq, psmisc (fuser), glib (gdbus), procps (pgrep)
 set -euo pipefail
 
 JQ_BIN="${JQ:-jq}"
@@ -16,6 +16,7 @@ loc_app=""
 scr_app=""
 
 # mic & screen sharing: one pw-dump, one jq pass
+# shellcheck disable=SC2016
 if command -v "$PW_DUMP_CMD" >/dev/null 2>&1 && command -v "$JQ_BIN" >/dev/null 2>&1; then
   pw_tsv="$($PW_DUMP_CMD 2>/dev/null | $JQ_BIN -r '
     def running: select((.info.state=="running") or (.state=="running"));

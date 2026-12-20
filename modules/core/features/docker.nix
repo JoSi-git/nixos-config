@@ -1,4 +1,4 @@
-{ pkgs, lib, config, username, ... }:
+{ lib, config, username, ... }:
 {
   options.my.docker.enable = lib.mkEnableOption "Docker";
 
@@ -10,9 +10,5 @@
 
     users.users.${username}.extraGroups = [ "docker" ];
 
-    environment.systemPackages = with pkgs; [
-      docker
-      docker-compose
-    ];
   };
 }

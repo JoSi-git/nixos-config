@@ -1,4 +1,4 @@
-{ ... }:
+_:
 {
   # Numeric prefixes set the load order; home-manager derives it from the
   # attribute name.

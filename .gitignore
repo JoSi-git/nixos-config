@@ -1,8 +1,7 @@
 *.env
-*/.tmp
-*/.old
+**/.tmp
+**/.old
 
 # Assets downloaded locally via install.sh
 frog-snail.gif
 klugheim_01.mp3
-/modules/home/quickshell/config/Bar/popouts/Sound/.tmp
